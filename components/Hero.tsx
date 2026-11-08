@@ -191,7 +191,7 @@ export default function Hero() {
             >
               <a
                 href="#work"
-                className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 min-h-11 font-mono text-label font-semibold uppercase tracking-[0.16em] text-paper transition-colors duration-300 hover:bg-cobalt-ink"
+                className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 min-h-11 font-mono text-label font-semibold uppercase tracking-[0.16em] text-paper transition-colors duration-300 hover:bg-cobalt-ink active:scale-[0.97] motion-reduce:active:scale-100"
               >
                 Selected work
                 <span

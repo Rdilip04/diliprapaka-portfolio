@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from "@/lib/theme-color";
 
 // The theme lives on <html>, outside React. Subscribing to it beats mirroring
 // it into state: no setState-in-effect (which React 19 flags), and the button
@@ -47,6 +48,11 @@ export default function ThemeToggle() {
     document.head.appendChild(style);
 
     root.classList.toggle("dark", !isDark);
+
+    // Keep the phone's status bar / browser chrome in step with the page.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", isDark ? THEME_COLOR_LIGHT : THEME_COLOR_DARK);
 
     // Force a synchronous style flush so the colour change commits while
     // transitions are still suppressed, then restore them.
@@ -98,7 +104,7 @@ function Icon({
       strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`absolute h-[18px] w-[18px] transition-all duration-200 ease-out motion-reduce:transition-none ${
+      className={`absolute h-[18px] w-[18px] transition-[opacity,rotate] duration-200 ease-out motion-reduce:transition-none ${
         visible ? "rotate-0 opacity-100" : "-rotate-90 opacity-0"
       }`}
     >

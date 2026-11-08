@@ -179,7 +179,7 @@ export default function Nav() {
 
       <nav
         aria-label="Primary"
-        className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-4"
+        className="relative z-10 mx-auto flex max-w-7xl items-center justify-between py-4 pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
       >
         <Link
           href={onHome ? "#main" : "/"}
@@ -231,12 +231,12 @@ export default function Nav() {
         >
           <span className="relative block h-3 w-6">
             <span
-              className={`absolute left-0 h-[2px] w-6 bg-current transition-all duration-300 ${
+              className={`absolute left-0 h-[2px] w-6 bg-current transition-[top,translate,rotate] duration-300 ${
                 open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"
               }`}
             />
             <span
-              className={`absolute bottom-0 left-0 h-[2px] w-6 bg-current transition-all duration-300 ${
+              className={`absolute bottom-0 left-0 h-[2px] w-6 bg-current transition-[bottom,translate,rotate] duration-300 ${
                 open ? "bottom-1/2 translate-y-1/2 -rotate-45" : ""
               }`}
             />
@@ -286,7 +286,7 @@ export default function Nav() {
                 ease: EASE,
                 delay: reduceMotion ? 0 : PRELAYERS.length * 0.07,
               }}
-              className="absolute inset-0 flex flex-col overflow-y-auto bg-paper px-6 pb-10 pt-28"
+              className="absolute inset-0 flex flex-col overflow-y-auto bg-paper pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1rem))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-28"
             >
               <ul className="flex flex-col">
                 {LINKS.map((link, i) => {

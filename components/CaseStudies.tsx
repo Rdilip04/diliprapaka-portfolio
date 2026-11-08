@@ -190,7 +190,7 @@ function ProjectRow({
         href={project.href}
         onFocus={onOpen}
         onBlur={onClose}
-        className="flex items-start gap-5 py-6 md:gap-8 md:py-8"
+        className="flex items-start gap-5 py-6 transition-colors duration-150 active:bg-ink/[0.04] md:gap-8 md:py-8"
       >
         {themed && <span className="qrow-plate" aria-hidden="true" />}
         <span className="qrow-index hidden w-6 shrink-0 pt-1 font-mono text-label tabular-nums text-ink/70 transition-colors duration-300 group-hover:text-cobalt-ink group-focus:text-cobalt-ink sm:block">

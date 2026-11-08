@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Martian_Mono } from "next/font/google";
 import SparkLayer from "@/components/SparkLayer";
+import { THEME_COLOR_LIGHT } from "@/lib/theme-color";
 import "./globals.css";
 
 // One family for display and body. Instrument Sans carries a real italic (the
@@ -61,6 +62,15 @@ export const metadata: Metadata = {
     title: "Dilip Rapaka, Product Designer",
     description: DESCRIPTION,
   },
+};
+
+export const viewport: Viewport = {
+  // `cover` lets the page run under the notch in landscape; the fixed nav pads
+  // itself back out with env(safe-area-inset-*), so nothing sits under it.
+  viewportFit: "cover",
+  // Light is where every load starts. ThemeToggle updates this tag when the
+  // reader switches to dark.
+  themeColor: THEME_COLOR_LIGHT,
 };
 
 export default function RootLayout({
