@@ -16,7 +16,7 @@ Conventions used below:
 
 ## 1. The project
 
-A personal portfolio for a **junior UX / Product Designer** targeting **UK** roles. Editorial, typographic and restrained, built so that the site itself is the work sample.
+A personal portfolio for a **junior UX / Product Designer**, open to junior roles (not limited to one country). Editorial, typographic and restrained, built so that the site itself is the work sample.
 
 | | |
 |---|---|
@@ -205,7 +205,7 @@ app/work/nextstep     the case study
 ### Hero
 
 - **H1:** *"Hi, I'm Dilip Rapaka. I turn hard problems into products people can actually use."* — italic on *hard*, the name in cobalt.
-- **Sub-line:** *"A product designer based in the UK. I keep things **simple and easy to use**. Currently open to junior roles."*
+- **Sub-line:** *"I keep things **simple and easy to use**. Currently open to junior roles."*
 - A test caps the H1 at 16 words and pins the CTA above the fold at 375px and 1280×720.
 
 > **Locked — the greeting stays.** It was argued against twice (display type spent on low-value words) and kept both times. Because the name is in the H1, the eyebrow is only `Product Designer`; do not repeat the name there.

@@ -43,7 +43,7 @@ export const PROJECTS: Project[] = [
     role: "Solo concept",
     duration: "3 weeks",
     description:
-      "A concept for Cursor that gets a solo designer from their own design to a first visual edit.",
+      "A concept for Cursor's onboarding that gets a solo designer from their own design to a first visual edit.",
     // Honest: tested with three people, and the final version is not retested.
     why: "Tested with 3 designers: all 3 misread the wait, which reshaped the design. The final version isn't tested yet.",
     tags: ["Desktop App", "Usability Testing", "Prototype"],

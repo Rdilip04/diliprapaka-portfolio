@@ -29,7 +29,7 @@ export default function OpengraphImage() {
             color: "#5b6572",
           }}
         >
-          Product Designer · UK
+          Product Designer
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div

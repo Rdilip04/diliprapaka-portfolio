@@ -138,7 +138,7 @@ export default function Footer() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cobalt-lite opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-cobalt-lite" />
               </span>
-              Open to junior roles · UK
+              Open to junior roles
             </span>
           </div>
 

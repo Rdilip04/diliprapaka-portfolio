@@ -267,9 +267,9 @@ export default function Nav() {
                 animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
                 exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
                 transition={{
-                  duration: 0.5,
+                  duration: 0.3,
                   ease: EASE,
-                  delay: reduceMotion ? 0 : i * 0.07,
+                  delay: reduceMotion ? 0 : i * 0.05,
                 }}
                 className={`absolute inset-0 ${surface}`}
               />
@@ -282,9 +282,9 @@ export default function Nav() {
               animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
               transition={{
-                duration: 0.55,
+                duration: 0.35,
                 ease: EASE,
-                delay: reduceMotion ? 0 : PRELAYERS.length * 0.07,
+                delay: reduceMotion ? 0 : PRELAYERS.length * 0.05,
               }}
               className="absolute inset-0 flex flex-col overflow-y-auto bg-paper pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1rem))] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-28"
             >
@@ -299,9 +299,9 @@ export default function Nav() {
                         initial={reduceMotion ? { opacity: 0 } : { y: "115%" }}
                         animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
                         transition={{
-                          duration: 0.7,
+                          duration: 0.4,
                           ease: EASE,
-                          delay: reduceMotion ? 0 : 0.28 + i * 0.09,
+                          delay: reduceMotion ? 0 : 0.15 + i * 0.06,
                         }}
                       >
                         <Link
@@ -328,9 +328,9 @@ export default function Nav() {
                 initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.55,
+                  duration: 0.35,
                   ease: EASE,
-                  delay: reduceMotion ? 0 : 0.55,
+                  delay: reduceMotion ? 0 : 0.3,
                 }}
                 className="mt-auto flex flex-col gap-4 border-t border-ink/12 pt-8"
               >

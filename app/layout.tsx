@@ -23,7 +23,7 @@ const mono = Martian_Mono({
 });
 
 const DESCRIPTION =
-  "Dilip Rapaka is a UX & product designer in the UK, designing simple, thoughtful digital experiences for healthcare and everyday complexity. Open to junior UX & product roles.";
+  "Dilip Rapaka is a UX & product designer designing simple, thoughtful digital experiences for healthcare and everyday complexity. Open to junior UX & product roles.";
 
 // The OG and Twitter cards need absolute URLs, so this has to be the real
 // production origin. NEXT_PUBLIC_SITE_URL overrides it (set it in the Vercel
@@ -46,7 +46,6 @@ export const metadata: Metadata = {
     "Product Designer",
     "UI/UX",
     "Healthcare design",
-    "UK",
     "Portfolio",
   ],
   authors: [{ name: "Dilip Rapaka" }],

@@ -27,7 +27,7 @@ test.describe("Hero — positioning", () => {
     page,
   }) => {
     await expect(page.locator("#top")).toContainText(
-      "A product designer based in the UK. I keep things simple and easy to use.",
+      "I keep things simple and easy to use.",
     );
     await expect(page.locator("#top")).toContainText(
       "Currently open to junior roles",

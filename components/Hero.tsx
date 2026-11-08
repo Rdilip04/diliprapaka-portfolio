@@ -180,7 +180,7 @@ export default function Hero() {
               className="anim-fade-up mt-6 max-w-md font-sans text-base leading-relaxed text-ink/70"
               style={{ animationDelay: "0.2s" }}
             >
-              A product designer based in the UK. I keep things{" "}
+              I keep things{" "}
               <span className="text-cobalt-ink">simple and easy to use</span>.
               Currently open to junior roles.
             </p>
