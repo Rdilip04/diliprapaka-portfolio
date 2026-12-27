@@ -374,7 +374,7 @@ Rebuilt 2026-12-28 on the same wall as the homepage. Order: the result, the four
 - **`Compare`** is a real range input over the two home screens, so it drags, taps and takes arrow keys.
 - **`CursorPoster`** is shared with the homepage, so the two cannot drift.
 - The light goes from midday to evening down the page (`data-hour`).
-- `sus-scores.tsx` is no longer used; the homepage's `SusStrip` shows the scores here too.
+- The homepage's `SusStrip` shows the scores here too.
 
 ### Content decisions
 
@@ -398,7 +398,7 @@ The prototype link is `PROTOTYPE_URL` in `nextstep-opening.tsx`. `guide-icons`, 
 
 **Everything routes through `next/image`.** `Figure` uses `fill` + `object-cover`.
 
-- Each ratio carries a **`sizes` hint** (`SIZES` in `figure.tsx`); without one the browser assumes `100vw` and over-fetches. Measured: a phone screen drops from the 830px source to a **256px candidate, 47KB → 15KB**. Keep `sizes` in step with the grid caps in `COLS`.
+- Every picture carries a **`sizes` hint**; without one the browser assumes `100vw` and over-fetches. Measured: a phone screen drops from the 830px source to a **256px candidate, 47KB → 15KB**.
 - The `<img>` in `tilted-card.jsx` must stay a `motion.img` for the tilt, so it pulls src and srcset from **`getImageProps`** instead of rendering `<Image>`.
 - Only the case-study hero and the Hero portrait are `eager`; everything else is lazy. In Next 16 `priority` is **deprecated** — use `preload`, or `loading="eager"` as these do.
 - A test asserts every NextStep screen points at `/_next/image` with a `sizes` hint. It reads the **`src` attribute, not `currentSrc`**, because the screens are lazy.
@@ -420,7 +420,7 @@ A solo iPhone app concept, October 2026. Rebuilt 2026-12-28 on the wall, in the 
 Order: the finding, the film, the problem, the evening, the storm I took out, the month of moons, the price, three claims that weren't true, what is not proven, then NextStep's poster.
 
 - **`Opening`** takes an `action` (`label`, `href`). Here it jumps to the film, because the Figma file is out of date.
-- **`Evening`** (`quietly-evening.tsx`): one press plays three phones in turn. Nothing plays until it is pressed. `reminder.mp4` is `bedtime.mp4` without its fade to black, so the first phone does not end on a black screen.
+- **`Evening`** (`quietly-evening.tsx`): one press plays three phones in turn. Nothing plays until it is pressed. `reminder.mp4` is the old bedtime clip without its fade to black, so the first phone does not end on a black screen.
 - **`Compare`** is shared with NextStep. It now takes the names, the shape and where the line rests. On Quietly it rests at 97, because at the middle the two headlines run together.
 - **`Moons`** (`quietly-moons.tsx`) are radio buttons, so the month is one tab stop with arrow keys. The 18 nights match the app's Nights screen: 14 quiet, 3 late, 1 without data.
 - **`Film`** plays muted while mostly on screen, with pause and sound always visible. Under Reduce Motion it waits on the still.
@@ -430,7 +430,7 @@ Order: the finding, the film, the problem, the evening, the storm I took out, th
 
 - **Every fact comes from the project's own `LOG.md`** (`F:\Websites opus 5.5\quietly\`). Never write a guess as a finding. Don't claim "no streaks": the rule behind it was dropped.
 - **Open:** the Figma file still shows the rules of 22 October, and the page says so.
-- **No longer used, not deleted:** `quietly.css`, `lib/quietly/art.js`, `components/quietly/` apart from `film` and `icon`, `plate.svg`, and the pictures the old page showed.
+- **The first version** (its styles, demos, art and spare screens) was deleted on 2026-12-28 with the other unused case-study files. It is all in git at `d3aff30`.
 
 ## 8b. Case study — `/work/cursor`
 
@@ -443,7 +443,6 @@ Rebuilt 2026-12-28 on the wall, in the same style as NextStep. Order: the findin
 - **The ideas** are one run of text: fifteen struck out, one marked. This replaced a sixteen-row table.
 - **Cut to shorten it:** the tables for words, breaks, tools and edge cases, the tally of posts, and six full screens. The facts that carry a decision stayed.
 - **`QuietlyPoster`** is shared with the homepage.
-- No longer used here, not deleted: `section.tsx`, `figure.tsx`, `reveal.tsx`, and the pictures the old page showed.
 - **The copy is Dilip's, section by section** (26 October), from the project's own log. Every number on the page traces to it: 3 of 3 testers misread the wait, 1 of 3 used Design Mode, ease 6 or 7 out of 7 even when the task failed.
 
 > **Locked — the honest lines stay.** "A concept, not affiliated with Cursor", "They weren't quite my user.", "I didn't retest this version." and "This one hasn't been tested yet." pre-empt the first interview questions. `e2e/cursor.spec.ts` asserts all four.
