@@ -246,6 +246,10 @@ body:where(.dark, .dark *)::before {
 .hung {
   box-shadow: var(--hung-shadow);
 }
+/* Otherwise the picture's shadow is drawn over its own caption. */
+.hung ~ figcaption {
+  position: relative;
+}
 
 /* The view at the end of the page. On a narrow screen it keeps its size and is
    cropped to the wheel and the oak. Everything in it is placed in hundredths of it. */

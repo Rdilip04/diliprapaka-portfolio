@@ -2,8 +2,8 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 195/195 · production build green
-**Last updated:** 2026-12-28 (the poster homepage, §0; the NextStep case study, §8)
+**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 210/210 · production build green
+**Last updated:** 2026-12-28 (the poster homepage, §0; the NextStep and Cursor case studies, §8 and §8b)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
 
@@ -30,7 +30,7 @@ Conventions used below:
 
 **Type:** Boldonse ("Gig poster", self-hosted in `app/fonts` with its licence) for display, Instrument Sans for reading.
 
-> **Locked (Dilip, 2026-12-25): the whole theme is the same from top to bottom.** NextStep follows it (§8). Cursor and Quietly do not yet.
+> **Locked (Dilip, 2026-12-25): the whole theme is the same from top to bottom.** NextStep (§8) and Cursor (§8b) follow it. Quietly does not yet.
 
 > **Side margins come from one utility, `gutter`** (`globals.css`). Every section on the wall uses it, so they share a left edge at any width. Do not add `px-*` or `max-w-*` to a section.
 
@@ -463,18 +463,22 @@ No entrance animation on scroll. Motion is kept for the moments that mean someth
 
 Added 2026-10-26. A solo concept for Cursor (Product Anatomy capstone): getting a solo designer from their own design to a first visual edit. **Not affiliated with Cursor**, and the page says so in the meta row.
 
-- **Built like NextStep, not like Quietly:** the portfolio's own tokens and type, the shared `Section` / `Eyebrow` / `SectionTitle` / `Body` / `Figure` / `Reveal` primitives, a meta row, three stats on `mist`, then nine numbered sections whose H2s state what happened, not the phase name.
+Rebuilt 2026-12-28 on the wall, in the same style as NextStep. Order: the finding, the first run, the sixteen ideas, the design, twelve breaks, testing, the fix, what is not proven, then Quietly's poster.
+
+- **`Opening`** (`opening.tsx`) is the full-width poster, title and facts, shared by both case studies.
+- **`TwoFixes`** asks the first fix and the final version for the same two changes. Only the final one answers, which is the whole point of the project. `fix-asked`, `fix-waiting` and `fix-changed` are crops at one scale, so nothing jumps except the change itself.
+- **The ideas** are one run of text: fifteen struck out, one marked. This replaced a sixteen-row table.
+- **Cut to shorten it:** the tables for words, breaks, tools and edge cases, the tally of posts, and six full screens. The facts that carry a decision stayed.
+- **`QuietlyPoster`** is shared with the homepage.
+- No longer used here, not deleted: `section.tsx`, `figure.tsx`, `reveal.tsx`, and the pictures the old page showed.
 - **The copy is Dilip's, section by section** (26 October), from the project's own log. Every number on the page traces to it: 3 of 3 testers misread the wait, 1 of 3 used Design Mode, ease 6 or 7 out of 7 even when the task failed.
 
-> **Locked — the honest lines stay.** "A concept, not affiliated with Cursor", "They weren't quite my user.", "I didn't retest this version." and "this one hasn't been tested yet." pre-empt the first interview questions. `e2e/cursor.spec.ts` asserts all four.
+> **Locked — the honest lines stay.** "A concept, not affiliated with Cursor", "They weren't quite my user.", "I didn't retest this version." and "This one hasn't been tested yet." pre-empt the first interview questions. `e2e/cursor.spec.ts` asserts all four.
 
-- **Its own section style, the site's own colours (2026-10-26).** Dilip asked for it not to look like NextStep; that meant layout, not colour (a forced-dark "Cursor world" was tried and reverted the same day; the site's light and dark themes apply as everywhere else). What differs from NextStep: a split hero (title and finding left; stand-first and facts as a list right; the three numbers under both, no `mist` band), and a local `Chapter` instead of `Section` for 01 to 09: a large cobalt numeral, label and h2 in a sticky left column (4/12) with the story, screens and tables beside it (8/12). One `paper` surface throughout, chapters split by a rule rather than alternating bands. Screens stack one per row in the story column. Tests read chapters from `data-chapter` and check the heading stays beside its story.
 - **Order:** NextStep 01, Cursor 02, Quietly 03. The Cursor page ends with "Next: Quietly →".
-- **Expanded 2026-10-26** after Dilip found the first version too thin: about 2,500 words, nine sections (Context, The problem, Research, Ideas, The design, Breaking it on purpose, Testing, What changed, Outcome) and 17 figures. Confirmed lines are kept word for word; the added context is drafted from the log (SCOPE, RESEARCH, BRIEF, STRESS, CRAFT, TEST) for Dilip to review.
-- **Tables** use a local `Table` (real `<table>`, sr-only caption, scrolls inside `overflow-x-auto` on phones). The research tally is a small bar list on `bg-cobalt`.
-- **Images** in `public/cursor/` (WebP): prototype screens at 2160×1290 (`screen`, or `screenPair` two to a row), the self-serve test pages, a before/after pair at 12:5 (`pair`), and real Cursor screens. `panel` (4:3) holds chat crops. **Mac screens with "Caliber" or the nine questions are from a tutorial by a practised user and their captions say so**; only the Windows chat crop and the pen icon are Dilip's own runs. Never caption a tutorial screen as his.
+- **Images** in `public/cursor/`. The page shows close-ups, because the full window is unreadable at half width. **The nine-questions and "Caliber" screens are from a tutorial**; only the chat about Vite is certainly Dilip's own run. Never caption a tutorial screen as his.
 - **The prototype link** opens the live HTML prototype (a Claude artifact, shared by link) in a new tab. It is a stand-in: no real build, no real AI.
-- **It ends with a way on**, "Next: NextStep →" plus "← Back to all work". NextStep ends on Cursor's poster. Quietly still ends at "Back to all work"; worth the same treatment.
+- **It ends on Quietly's poster.** Quietly still ends at "Back to all work"; worth the same treatment.
 - **Work index:** project `03`, replacing the first "Coming soon" placeholder. The thumbnail is a crop of the final design's page area.
 
 ---
