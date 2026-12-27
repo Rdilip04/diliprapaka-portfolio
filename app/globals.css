@@ -362,6 +362,78 @@ body:where(.dark, .dark *)::before {
   }
 }
 
+/* A case study opens on a poster as wide as the wall, torn off along the foot.
+   The strips are drawn at one size, so the tear looks the same on any screen. */
+.bill {
+  filter: drop-shadow(-2px 5px 4px rgb(var(--cast) / 0.42));
+}
+.dark .bill {
+  filter: brightness(0.82) drop-shadow(-2px 5px 4px rgb(var(--cast) / 0.7));
+}
+.bill-sheet,
+.bill-ink {
+  --tear: 5.625rem;
+  mask-position: 0 0, 50% 100%;
+  mask-repeat: no-repeat;
+  mask-size: 100% calc(100% - var(--tear) + 1px), max(100%, 122rem) var(--tear);
+}
+.bill-sheet {
+  mask-image: linear-gradient(#000, #000), url("/wall/bill-sheet.webp");
+}
+.bill-ink {
+  mask-image: linear-gradient(#000, #000), url("/wall/bill-ink.webp");
+}
+/* Brushed onto the wall from the top, then the phone comes up into place. */
+@keyframes bill-on {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 -2rem 0);
+  }
+}
+@keyframes phone-up {
+  from {
+    transform: translateY(45%);
+  }
+}
+.anim-bill {
+  animation: bill-on 0.9s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+.anim-phone {
+  animation: phone-up 0.8s 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Before and after, wiped by a range input that covers the whole picture. The
+   line keeps to the middle of the input's thumb, which is as wide as the grip. */
+.compare {
+  --line: calc(1.5rem + (100% - 3rem) * var(--at));
+}
+.compare-after {
+  clip-path: inset(0 0 0 var(--line));
+}
+.compare-line,
+.compare-grip {
+  left: var(--line);
+}
+.compare-range {
+  outline: none;
+}
+.compare-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 3rem;
+  height: 100%;
+  opacity: 0;
+}
+.compare-range::-webkit-slider-runnable-track {
+  height: 100%;
+}
+.compare-range::-moz-range-thumb {
+  width: 3rem;
+  height: 100%;
+  opacity: 0;
+}
+
 /* While a poster is a ball of paper, the 3D sheet stands in for it. The poster
    comes back underneath the moment the sheet is flat, then the sheet fades. */
 .paper {

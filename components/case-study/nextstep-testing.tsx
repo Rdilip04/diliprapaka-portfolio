@@ -1,138 +1,69 @@
-import { Body, Eyebrow, Section, SectionTitle } from "./section";
-import { Reveal } from "./reveal";
-import { SusScores } from "./sus-scores";
+import { SusStrip } from "@/components/practice/sus-strip";
+import { Compare } from "./compare";
+import { Sheet } from "./sheet";
+import { Finding, Lead, Prose } from "./words";
 
-function Findings({
-  heading,
-  items,
-  accent = false,
-}: {
-  heading: string;
-  items: string[];
-  accent?: boolean;
-}) {
-  return (
-    <div>
-      <h4 className="font-mono text-label uppercase tracking-[0.16em] text-ink/70">
-        {heading}
-      </h4>
-      <ul className="mt-4 flex flex-col gap-3">
-        {items.map((item) => (
-          <li key={item} className="flex gap-3">
-            <span
-              aria-hidden
-              className={`mt-2 h-1 w-1 shrink-0 rounded-full ${
-                accent ? "bg-cobalt" : "bg-ink/30"
-              }`}
-            />
-            <p className="font-sans text-sm leading-[1.65] text-ink/75">
-              {item}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// Found and changed sit side by side deliberately: the pairing is the evidence
-// that testing actually moved the design.
-function Round({
-  index,
-  title,
-  meta,
-  found,
-  changed,
-  note,
-}: {
-  index: string;
-  title: string;
-  meta: string;
-  found: string[];
-  changed: string[];
-  // Where the round fell short. Naming it beats letting a reader spot the gap.
-  note?: string;
-}) {
-  return (
-    <Reveal className="border-t border-ink/12 pt-10 md:pt-12">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="font-mono text-label tabular-nums tracking-[0.14em] text-cobalt-ink">
-          {index}
-        </span>
-        <h3 className="font-display text-subhead font-medium leading-[1.1] tracking-[-0.01em]">
-          {title}
-        </h3>
-      </div>
-      <p className="mt-3 max-w-[60ch] font-sans text-sm leading-[1.65] text-ink/70">
-        {meta}
-      </p>
-      <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-12">
-        <Findings heading="What we found" items={found} />
-        <Findings heading="What we changed" items={changed} accent />
-      </div>
-      {note && (
-        <p className="mt-8 max-w-[62ch] border-t border-ink/12 pt-6 font-sans text-sm italic leading-relaxed text-ink/70">
-          {note}
-        </p>
-      )}
-    </Reveal>
-  );
-}
+const CHANGES = [
+  { found: "The colours looked dull.", changed: "We moved to a stronger blue." },
+  { found: "The menu didn’t show which tab was open.", changed: "We redrew the icons and made the open tab clear." },
+  { found: "It was hard to find how to contact a doctor.", changed: "A call button now sits at the top of the home screen." },
+  {
+    found: "They weren’t sure what the app was for.",
+    changed: "We never fixed this directly. It was clearer in the second test, but it still needs a proper first-run screen.",
+  },
+];
 
 export function NextStepTesting() {
   return (
-    <Section id="testing" surface="canvas">
-      <Reveal>
-        <Eyebrow>07 · Usability testing</Eyebrow>
-        <SectionTitle>We tested twice: scrappy first, then real users</SectionTitle>
-        <Body className="mt-6">
-          The first round was fast and informal. The second was with the people
-          the app is actually for.
-        </Body>
-      </Reveal>
+    <section id="testing" data-hour="2.6" className="scroll-mt-4 gutter py-16 lg:py-20">
+      <Finding>The plus sign failed twice</Finding>
+      <Lead className="mt-6 lg:mt-8">
+        Students didn’t understand the “+” for booking an appointment. It was still unclear to some people in the second test. Now it says “Book Appointment”.
+      </Lead>
 
-      <div className="mt-14 flex flex-col gap-12 md:gap-16">
-        <Round
-          index="R1"
-          title="Guerrilla testing with students"
-          meta="We grabbed five students on campus who had no context about the app, gave them tasks, and watched."
-          found={[
-            "Users weren't sure what the app was for at first glance. It needed stronger onboarding or a clearer homepage.",
-            "The navbar didn't clearly show which tab was active.",
-            "Joining a community group was confusing.",
-            "Doctor contact options were hard to find.",
-            "The book-appointment button (just a “+” icon) wasn't understood.",
-          ]}
-          changed={[
-            "Shifted the primary colour to a more vibrant blue for better visual contrast.",
-            "Redesigned nav bar icons and added clearer active and inactive states.",
-            "Moved the contact button to a more prominent position with a recognisable icon.",
-            "Changed the “+” to a labelled “Book Appointment” button.",
-          ]}
-          note="Worth being straight about one thing: we never directly addressed the comprehension finding. Nothing we changed in this round was an onboarding or first-run fix. Purpose clarity did improve by round two, but as a knock-on effect of the contrast and labelling work, not because we designed for it. If I ran this again, I'd design a first-run onboarding flow specifically for the comprehension finding and test that flow on its own."
-        />
-
-        <Round
-          index="R2"
-          title="Testing with patients and doctors"
-          meta="Five participants: two patients and three doctors. We ran remote sessions in Maze and asked participants to think aloud."
-          found={[
-            "Purpose clarity improved. Users understood the app faster.",
-            "Visual elements were easy to understand thanks to iOS conventions.",
-            "The “+” symbol for booking was still unclear to some.",
-            "The appointment confirmation checkbox was too small.",
-          ]}
-          changed={[
-            "Added a text label to the booking button.",
-            "Enlarged the confirmation checkbox.",
-          ]}
-          note="The sample is the weak point in this round. Three of the five participants were clinicians, so the 84.5 average leans towards people who read interfaces professionally, not towards someone recovering from a stroke, who is the actual user. The score is encouraging, not conclusive."
-        />
+      <div className="mt-12 grid gap-x-16 gap-y-10 lg:mt-14 lg:grid-cols-[5fr_7fr] lg:items-center">
+        <div className="mx-auto w-full max-w-[27rem] lg:mx-0">
+          <Compare
+            before={{ src: "/nextstep/colours-before.webp", alt: "The home screen before testing, in muted teal" }}
+            after={{ src: "/nextstep/colours-after.webp", alt: "The home screen after testing, in brighter blue with a call button at the top" }}
+            sizes="(min-width: 1024px) 27rem, 90vw"
+          />
+        </div>
+        <div>
+          <h3 className="text-2xl font-bold leading-tight tracking-[-0.02em] text-ink lg:text-4xl">First test: five students</h3>
+          <Prose className="mt-4">We couldn’t reach patients yet, so we asked students on campus. This is what else they struggled with, and what we did.</Prose>
+          <dl className="mt-8 grid gap-6 text-lg leading-snug text-ink lg:text-xl lg:leading-snug">
+            {CHANGES.map(({ found, changed }) => (
+              <div key={found} className="max-w-[31em]">
+                <dt className="font-semibold">{found}</dt>
+                <dd className="mt-1 text-pretty">{changed}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
 
-      <Reveal className="mt-14">
-        <SusScores />
-      </Reveal>
-    </Section>
+      <div className="mt-16 lg:mt-20">
+        <Sheet
+          tear={4}
+          wear="a"
+          ink="bg-[#a9b9f4]"
+          dots="bg-[#fff0c4] mask-[url(/wall/dots-sun.webp)]"
+          className="grid gap-x-[6cqw] gap-y-10 px-[8cqw] py-[12cqw] text-[#14181f] sm:grid-cols-[42cqw_1fr] sm:items-center sm:px-[5cqw] sm:py-[6cqw]"
+        >
+          <div className="@container">
+            <SusStrip />
+          </div>
+          <div className="text-lg leading-[1.5] lg:text-xl lg:leading-[1.5]">
+            <h3 className="text-balance text-2xl font-bold leading-tight tracking-[-0.02em] lg:text-4xl">Second test: two patients, three clinicians</h3>
+            <p className="mt-5 text-pretty">They used the prototype remotely and thought aloud. The box for confirming an appointment was too small, so we made it bigger. Their scores were 65, 77.5, 90, 95 and 95.</p>
+            <p className="mt-4 text-pretty">
+              Three of the five were clinicians, so the average leans towards them, not the patients the app is for. And one person scored it 65, below the benchmark. I have no notes that explain why.
+            </p>
+            <p className="mt-4 font-semibold">It’s encouraging, not conclusive.</p>
+          </div>
+        </Sheet>
+      </div>
+    </section>
   );
 }

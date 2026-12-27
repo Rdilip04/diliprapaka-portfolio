@@ -22,23 +22,6 @@ export function Section({
   );
 }
 
-// Mono eyebrow. Held at /70 — /50 measured 3.32:1 and fails AA at this size.
-export function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="font-mono text-label uppercase tracking-[0.18em] text-ink/70">
-      {children}
-    </p>
-  );
-}
-
-export function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="mt-4 max-w-3xl font-display text-title font-medium leading-[1.05] tracking-[-0.015em]">
-      {children}
-    </h2>
-  );
-}
-
 // Reading column. Capped near 75 characters (680px), past which the eye loses
 // the line return. 62ch, not 65ch: `ch` is the width of the "0" glyph, which
 // Instrument Sans sets wider than Inter, so 65ch measured 693px.

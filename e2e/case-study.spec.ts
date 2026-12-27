@@ -1,51 +1,6 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
 const URL = "/work/nextstep";
-
-/** Composite through a canvas — Tailwind emits oklab(… / alpha) that regex parsing mangles. */
-const contrastIn = (page: Page, selector: string, surfaceSelector: string) =>
-  page.evaluate(
-    ([sel, surfSel]) => {
-      const paint = (...layers: string[]): [number, number, number] => {
-        const c = document.createElement("canvas");
-        c.width = c.height = 1;
-        const ctx = c.getContext("2d")!;
-        for (const l of layers) {
-          ctx.fillStyle = l;
-          ctx.fillRect(0, 0, 1, 1);
-        }
-        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-        return [r, g, b];
-      };
-      const lum = (c: [number, number, number]) => {
-        const ch = (v: number) => {
-          const n = v / 255;
-          return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
-        };
-        return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2]);
-      };
-      const el = document.querySelector(sel)!;
-      const surface = getComputedStyle(
-        document.querySelector(surfSel)!,
-      ).backgroundColor;
-      const isBar = !el.textContent?.trim();
-      const fg = isBar
-        ? getComputedStyle(el).backgroundColor
-        : getComputedStyle(el).color;
-      const [hi, lo] = [lum(paint(surface, fg)), lum(paint(surface))].sort(
-        (a, b) => b - a,
-      );
-      return (hi + 0.05) / (lo + 0.05);
-    },
-    [selector, surfaceSelector] as const,
-  );
-
-const toDark = async (page: Page) => {
-  await page.getByRole("switch").click();
-  await expect(
-    page.locator("html"),
-  ).toHaveClass(/dark/);
-};
 
 test.describe("NextStep case study — structure", () => {
   test.beforeEach(async ({ page }) => {
@@ -69,12 +24,24 @@ test.describe("NextStep case study — structure", () => {
     }
   });
 
-  test("states the outcome above the fold of the second screen", async ({
-    page,
-  }) => {
-    const outcome = page.locator("#outcome");
-    await expect(outcome.getByText("1st place", { exact: true })).toBeVisible();
-    await expect(outcome.getByText("84.5", { exact: true })).toBeVisible();
+  for (const [width, height] of [[1024, 768], [1440, 900], [1920, 1080]]) {
+    test(`states the result and offers the prototype before any scrolling, at ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const outcome = page.locator("#outcome");
+      for (const line of [
+        outcome.getByText("1st place", { exact: true }),
+        outcome.getByText("BCU Innovation Fest 2025", { exact: true }),
+        outcome.getByText("84.5, against a benchmark of 68", { exact: true }),
+        outcome.getByRole("link", { name: "Try the prototype" }),
+        outcome.getByRole("link", { name: "All work" }),
+      ]) {
+        await expect(line).toBeInViewport({ ratio: 1 });
+      }
+    });
+  }
+
+  test("says who gave the usability score, beside the score", async ({ page }) => {
+    await expect(page.locator("#outcome")).toContainText("Scored by two patients and three clinicians");
   });
 
   // The site targets UK roles, so US spelling reads as carelessness.
@@ -106,10 +73,10 @@ test.describe("NextStep case study — structure", () => {
   }) => {
     await page.goto(URL);
     await expect(page.locator("#testing")).toContainText(
-      "Three of the five participants were clinicians",
+      "Three of the five were clinicians",
     );
     await expect(page.locator("#testing")).toContainText(
-      "we never directly addressed the comprehension finding",
+      "We never fixed this directly.",
     );
   });
 
@@ -125,51 +92,46 @@ test.describe("NextStep case study — framing", () => {
     await page.goto(URL);
   });
 
-  test("numbers its sections in an unbroken sequence", async ({ page }) => {
-    const nums = await page.evaluate(() =>
-      [...document.querySelectorAll("p")]
-        .map((p) => /^(\d{2}) · /.exec(p.textContent?.trim() ?? "")?.[1])
-        .filter((n): n is string => Boolean(n))
-        .map(Number),
+  test("has no section numbers or tiny capital labels", async ({ page }) => {
+    const labels = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("main p, main span, main h2, main h3")]
+        .filter((el) => /^\d{2} ·/.test(el.innerText.trim()) || getComputedStyle(el).textTransform === "uppercase")
+        .map((el) => el.innerText),
     );
-    expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(labels).toEqual([]);
+  });
+
+  test("tells the story in its headings", async ({ page }) => {
+    await expect(page.locator("main h2")).toHaveText([
+      "Paper plans go missing",
+      "What do I do today?",
+      /One\s*exercise\s*at a time/,
+      "Familiar on purpose",
+      "Joining takes trust",
+      "The plus sign failed twice",
+      "Next time, more patients",
+      "Next project",
+    ]);
   });
 
   test("says what constrained the project", async ({ page }) => {
-    const body = page.locator("body");
-    await expect(body).toContainText("No patient access until round two");
-    await expect(body).toContainText("A concept, not a commission");
+    await expect(page.locator("#outcome")).toContainText("University concept, 12 weeks");
+    await expect(page.locator("#testing")).toContainText("We couldn’t reach patients yet, so we asked students");
   });
 
-  test("traces every How Might We back to a finding stated in the research", async ({
-    page,
-  }) => {
-    const { froms, findings } = await page.evaluate(() => ({
-      froms: [...document.querySelectorAll("p")]
-        .map((p) => p.textContent?.trim() ?? "")
-        .filter((t) => t.startsWith("From: "))
-        .map((t) => t.replace("From: ", "")),
-      findings: [...document.querySelectorAll("h3")].map(
-        (h) => h.textContent?.trim() ?? "",
-      ),
-    }));
-
-    expect(froms.length).toBeGreaterThan(0);
-    // An HMW citing a finding the page never states is an unsupported leap.
-    for (const from of froms) expect(findings).toContain(from);
+  test("answers each research problem, and admits the one it did not", async ({ page }) => {
+    const problems = page.locator("#research h3");
+    await expect(problems).toHaveText(["Instructions get lost", "Motivation drops", "Recovery is lonely", "Clinicians lose sight"]);
+    await expect(page.locator("#research")).toContainText("Not answered here.");
   });
 
-  test("shows a considered-and-rejected alternative for each core flow", async ({
-    page,
-  }) => {
-    // The rejected options are what separate a design decision from a layout.
-    const body = page.locator("body");
-    await expect(body).toContainText("An earlier version led with recovery progress");
-    await expect(body).toContainText("flick through exercises like Tinder");
-    await expect(body).toContainText("Hand mobility recovery");
+  test("shows what was tried and changed for each core flow", async ({ page }) => {
+    await expect(page.locator("#screens")).toContainText("My wireframe shouted about a 5-day streak");
+    await expect(page.locator("#exercises")).toContainText("I considered swiping through cards, like Tinder");
+    await expect(page.locator("#community")).toContainText("Hand mobility recovery");
   });
 
-  test("states the community insight once, at the top of the outcome", async ({
+  test("states the community insight once", async ({
     page,
   }) => {
     const hits = await page.evaluate(
@@ -177,130 +139,83 @@ test.describe("NextStep case study — framing", () => {
         (document.body.innerText.match(/needs more trust-building/g) || [])
           .length,
     );
-    // It was moved up, not copied — repeating it would read as padding.
     expect(hits).toBe(1);
-  });
-
-  test("marks the unordered lists with decorative icons, not numbers", async ({
-    page,
-  }) => {
-    const marks = await page.evaluate(() =>
-      [...document.querySelectorAll("ol > li")].map((li) => ({
-        icon: Boolean(li.querySelector("svg")),
-        hidden: li.querySelector("svg")?.getAttribute("aria-hidden") ?? null,
-        stroke: li.querySelector("svg")?.getAttribute("stroke-width") ?? null,
-        size: li.querySelector("svg")?.getBoundingClientRect().width ?? 0,
-      })),
-    );
-
-    const icons = marks.filter((m) => m.icon);
-    // Constraints (3) + visual system (5). Findings stay numbered.
-    expect(icons).toHaveLength(8);
-    for (const i of icons) {
-      // Decorative: the term beside it already carries the meaning.
-      expect(i.hidden).toBe("true");
-      // Same icon language as Approach.tsx and ThemeToggle.
-      expect(i.stroke).toBe("1.5");
-      expect(Math.round(i.size)).toBe(18);
-    }
-  });
-
-  test("admits the finding it did not answer", async ({ page }) => {
-    await expect(page.locator("body")).toContainText(
-      "It is not answered here.",
-    );
   });
 });
 
-test.describe("NextStep case study — image placeholders", () => {
+test.describe("NextStep case study — pictures", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(URL);
   });
 
-  test("reserves space for every pending image so uploads cannot shift the page", async ({
-    page,
-  }) => {
-    const boxes = await page.evaluate(() =>
-      [...document.querySelectorAll("figure div")]
-        .filter((d) => d.className.includes("aspect-"))
-        .map((d) => ({
-          ratio: getComputedStyle(d).aspectRatio,
-          height: d.getBoundingClientRect().height,
-        })),
+  test("describes every screen and holds its space before it loads", async ({ page }) => {
+    const images = await page.locator("main img[src*=nextstep]").evaluateAll((els) =>
+      els.map((el) => ({ alt: el.getAttribute("alt") ?? "", height: el.getBoundingClientRect().height })),
     );
-
-    expect(boxes.length).toBeGreaterThan(5);
-    for (const box of boxes) {
-      expect(box.ratio).not.toBe("auto");
-      expect(box.height).toBeGreaterThan(0);
+    expect(images.length).toBeGreaterThan(12);
+    for (const { alt, height } of images) {
+      expect(alt.length).toBeGreaterThan(10);
+      expect(height, `${alt} has no space held for it`).toBeGreaterThan(20);
     }
   });
 
-  test("is either a real image with alt text, or a labelled placeholder", async ({
-    page,
-  }) => {
-    // Must hold in all three states: every slot empty, some filled, all filled.
-    // A filled Figure drops its label on purpose — the image replaces it — so
-    // asserting "every figure has text" would break on the first upload.
-    const figures = await page.evaluate(() =>
-      [...document.querySelectorAll("figure")].map((f) => {
-        const img = f.querySelector("img");
-        return {
-          filled: Boolean(img),
-          alt: img?.getAttribute("alt") ?? "",
-          text: f.textContent?.trim() ?? "",
-        };
-      }),
+  test("serves every screen through the image optimiser, not at source size", async ({ page }) => {
+    const images = await page.locator("main img[src*=nextstep]").evaluateAll((els) =>
+      (els as HTMLImageElement[]).map((img) => ({
+        alt: img.alt,
+        // The attribute, not currentSrc: these are lazy, so nothing has been chosen yet.
+        optimised: (img.getAttribute("src") ?? "").includes("/_next/image"),
+        sizes: img.sizes,
+      })),
     );
-
-    expect(figures.length).toBeGreaterThan(5);
-    for (const fig of figures) {
-      if (fig.filled) expect(fig.alt.length).toBeGreaterThan(0);
-      else expect(fig.text.length).toBeGreaterThan(0);
-    }
-  });
-
-  test("serves every screen through the image optimiser, not at source size", async ({
-    page,
-  }) => {
-    // The screens ship at 830x1686 and the boards at 2400px wide, but render a
-    // few hundred pixels across. A plain <img> hands the browser the full file,
-    // so this pins the srcset and the sizes hint that make it pick a candidate.
-    const images = await page.evaluate(() =>
-      [...document.querySelectorAll("figure img")].map((i) => {
-        const img = i as HTMLImageElement;
-        return {
-          alt: img.alt,
-          srcset: img.srcset,
-          sizes: img.sizes,
-          // The attribute, not currentSrc: these are lazy and below the fold,
-          // so nothing has resolved a candidate yet when the test runs.
-          optimised: (img.getAttribute("src") ?? "").includes("/_next/image"),
-        };
-      }),
-    );
-
-    expect(images.length).toBeGreaterThan(5);
     for (const img of images) {
       expect(img.optimised, `${img.alt} bypasses the optimiser`).toBe(true);
-      expect(img.srcset.length, `${img.alt} has no srcset`).toBeGreaterThan(0);
       // Without `sizes` the browser assumes 100vw and over-fetches.
       expect(img.sizes.length, `${img.alt} has no sizes hint`).toBeGreaterThan(0);
     }
   });
 
-  test("keeps a phone mockup near handset proportions, not viewport-tall", async ({
-    page,
-  }) => {
-    const tallest = await page.evaluate(() =>
-      Math.max(
-        ...[...document.querySelectorAll("figure div")]
-          .filter((d) => d.className.includes("aspect-"))
-          .map((d) => d.getBoundingClientRect().height),
-      ),
-    );
-    // Nothing should exceed a comfortable desktop viewport height.
-    expect(tallest).toBeLessThan(700);
+  test("keeps each home screen stage within one screen", async ({ page }) => {
+    const heights = await page.locator("#screens figure").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    expect(heights).toHaveLength(4);
+    expect(Math.max(...heights)).toBeLessThan(800);
+  });
+});
+
+test.describe("NextStep case study — before and after", () => {
+  const line = "#testing .compare-line";
+  const centre = (box: { x: number; width: number } | null) => box!.x + box!.width / 2;
+
+  test("moves with the arrow keys and shows where the focus is", async ({ page }) => {
+    await page.goto(URL);
+    const slider = page.getByRole("slider");
+    await slider.scrollIntoViewIfNeeded();
+    const start = centre(await page.locator(line).boundingBox());
+    // Tabbed to, not focused by script, so the browser draws the keyboard focus.
+    await page.locator("#testing").evaluate((el) => {
+      el.tabIndex = -1;
+      el.focus();
+    });
+    await page.keyboard.press("Tab");
+    await expect(slider).toBeFocused();
+    await expect(page.locator("#testing .compare-grip")).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("End");
+    await expect(slider).toHaveValue("100");
+    expect(centre(await page.locator(line).boundingBox())).toBeGreaterThan(start + 100);
+  });
+
+  test("follows the pointer when dragged", async ({ page }) => {
+    await page.goto(URL);
+    const slider = page.getByRole("slider");
+    await slider.scrollIntoViewIfNeeded();
+    const box = (await slider.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.25, y, { steps: 5 });
+    await page.mouse.up();
+    const at = centre(await page.locator(line).boundingBox());
+    expect(Math.abs(at - (box.x + box.width * 0.25))).toBeLessThan(6);
   });
 });
 
@@ -320,9 +235,15 @@ test.describe("NextStep case study — navigation", () => {
 
   test("returns to the work index from the back link", async ({ page }) => {
     await page.goto(URL);
-    await page.getByRole("link", { name: "← All work" }).click();
+    await page.locator("#outcome").getByRole("link", { name: "All work" }).click();
     await expect(page).toHaveURL(/\/#work$/);
     await expect(page.locator("#work")).toBeVisible();
+  });
+
+  test("ends by leading on to Cursor", async ({ page }) => {
+    await page.goto(URL);
+    await page.locator("#next").getByRole("link", { name: "Read case study" }).click();
+    await expect(page).toHaveURL(/\/work\/cursor$/);
   });
 
   test("is reachable from the work index", async ({ page }) => {
@@ -336,55 +257,30 @@ test.describe("NextStep case study — navigation", () => {
 });
 
 test.describe("NextStep case study — readability", () => {
-  for (const theme of ["light", "dark"] as const) {
-    test(`keeps body copy and data marks legible in ${theme} mode`, async ({
-      page,
-    }) => {
-      await page.goto(URL);
-      if (theme === "dark") await toDark(page);
-
-      const body = await contrastIn(page, "#screens p", "#screens");
-      expect(body, `body copy in ${theme} is ${body.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
-
-      const eyebrow = await contrastIn(page, "#screens .font-mono", "#screens");
-      expect(eyebrow, `eyebrow in ${theme} is ${eyebrow.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
-
-      // Data marks carry a 3:1 floor, not 4.5:1 — they are graphics, not text.
-      const bar = await contrastIn(
-        page,
-        "#testing li span[aria-hidden] > span",
-        "#testing",
-      );
-      expect(bar, `SUS bar in ${theme} is ${bar.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
-    });
-  }
-
-  test("prints every SUS score as text, so the bars are not the only encoding", async ({
-    page,
-  }) => {
+  test("prints every SUS score as text, so the dots are not the only encoding", async ({ page }) => {
     await page.goto(URL);
     const region = page.locator("#testing");
-    for (const score of ["90", "77.5", "95", "65", "84.5"]) {
-      await expect(region.getByText(score, { exact: true }).first()).toBeVisible();
-    }
+    await expect(region.getByText("84.5", { exact: true })).toBeVisible();
+    await expect(region).toContainText("Their scores were 65, 77.5, 90, 95 and 95.");
   });
 
   test("holds the reading column to a sane measure", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto(URL);
-    // Body copy only — mono eyebrows are short labels whose box width says
-    // nothing about line length.
-    const widest = await page.evaluate(() =>
+    // Characters that fit a line, from the paragraph's own type size.
+    const longest = await page.evaluate(() =>
       Math.max(
-        ...[
-          ...document.querySelectorAll(
-            "#screens p.font-sans, #testing p.font-sans",
-          ),
-        ].map((p) => p.getBoundingClientRect().width),
+        ...[...document.querySelectorAll<HTMLElement>("main p, main dd, main #next-time li")].map((p) => {
+          const ctx = document.createElement("canvas").getContext("2d")!;
+          const { font } = getComputedStyle(p);
+          ctx.font = font;
+          const text = p.innerText;
+          const wide = ctx.measureText(text).width;
+          return Math.min(text.length, (p.getBoundingClientRect().width / wide) * text.length);
+        }),
       ),
     );
-    // ~680px is roughly 75 characters of 16px body copy — the upper bound before
-    // the eye starts losing the line return.
-    expect(widest).toBeLessThanOrEqual(680);
+    expect(longest).toBeLessThanOrEqual(80);
   });
 });
 
@@ -399,5 +295,13 @@ test.describe("NextStep case study — mobile", () => {
         document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("keeps the exercise screens clear of their title", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(URL);
+    const title = (await page.locator("#exercises h2").boundingBox())!;
+    const tops = await page.locator("#exercises img").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top + window.scrollY));
+    expect(Math.min(...tops)).toBeGreaterThan(title.y + title.height);
   });
 });

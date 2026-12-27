@@ -97,8 +97,8 @@ test.describe("Selected work", () => {
     const asked: string[] = [];
     page.on("request", (r) => asked.push(new URL(r.url()).pathname));
     await page.goto("/");
+    await expect.poll(() => asked).toContain("/wall/nextstep-worn.webp");
     await page.waitForLoadState("networkidle");
-    expect(asked).toContain("/wall/nextstep-worn.webp");
     expect(asked).not.toContain("/wall/quietly-worn.webp");
     expect(asked).not.toContain("/footer/wheel.webp");
     await show(page, "quietly", 1.1);

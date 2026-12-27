@@ -3,7 +3,7 @@
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
 **Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 195/195 · production build green
-**Last updated:** 2026-12-28 (the poster homepage, §0)
+**Last updated:** 2026-12-28 (the poster homepage, §0; the NextStep case study, §8)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
 
@@ -30,7 +30,7 @@ Conventions used below:
 
 **Type:** Boldonse ("Gig poster", self-hosted in `app/fonts` with its licence) for display, Instrument Sans for reading.
 
-> **Locked (Dilip, 2026-12-25): the whole theme is the same from top to bottom.** The case studies do not follow it yet; that is the next piece of work.
+> **Locked (Dilip, 2026-12-25): the whole theme is the same from top to bottom.** NextStep follows it (§8). Cursor and Quietly do not yet.
 
 > **Side margins come from one utility, `gutter`** (`globals.css`). Every section on the wall uses it, so they share a left edge at any width. Do not add `px-*` or `max-w-*` to a section.
 
@@ -367,35 +367,41 @@ It grows as the page grows — every new case study makes it taller. The per-fra
 
 ## 8. Case study — `/work/nextstep`
 
-A server component; only `Reveal` and `SusScores` are client islands. Primitives live in `components/case-study/`.
+Rebuilt 2026-12-28 on the same wall as the homepage. Order: the result, the four problems, the home screen, exercises, the style guide, community, testing, next time, then Cursor's poster.
 
-**Eight numbered sections:** 01 Problem + Constraints · 02 My contribution · 03 Research · 04 Framing / HMW · 05 Design evolution · 06 Visual system · 07 Usability testing · 08 Outcome. A test asserts the numbers run `[1..8]` unbroken.
+- **Headings state the finding.** No section numbers, no small capital labels. A test pins the headings.
+- **`Sheet`** is the full-width poster (research, exercises, second test). Everything else is written straight on the wall with `Finding`, `Lead` and `Prose` (`words.tsx`). Reading text on the wall, not on more paper.
+- **`Compare`** is a real range input over the two home screens, so it drags, taps and takes arrow keys.
+- **`CursorPoster`** is shared with the homepage, so the two cannot drift.
+- The light goes from midday to evening down the page (`data-hour`).
+- `sus-scores.tsx` is no longer used; the homepage's `SusStrip` shows the scores here too.
 
 ### Content decisions
 
 > **Locked.** These are defensible positions, not stylistic preferences. Do not "tidy" them.
 
-- **HMW sits *after* research**, because it is a synthesis output. Each HMW carries a `From — <finding>` label, and a test asserts every one matches a finding actually rendered in §03.
-- **Three flows get a deep-dive** — Homepage, Exercises, Community, the ones with real UX problems. Notifications and Profile get a single row and one line.
+- **Each research problem says which part of the app answers it**, and the clinicians' problem says it is not answered. This replaced the How Might We cards.
+- **Three flows get a deep-dive** — Homepage, Exercises, Community, the ones with real UX problems. Notifications and Profile are left out.
 - **Each core flow names an alternative that was considered and rejected**: the streak counter demoted, a Tinder-style card swipe rejected, broad-versus-condition-specific categories flagged. These turn a layout walkthrough into a design decision.
-- **Three honest caveats are deliberate.** §07 concedes that the comprehension finding was never directly addressed, that three of five round-2 participants were clinicians rather than patients, and that community onboarding never got a dedicated fix. They pre-empt the first questions an interviewer asks. Tests assert two of the strings are present.
+- **Three honest caveats are deliberate.** The page concedes that the comprehension finding was never directly addressed, that three of five round-2 participants were clinicians rather than patients, and that community onboarding never got a dedicated fix. They pre-empt the first questions an interviewer asks. Tests assert two of the strings are present.
 - **SUS is reported as a score, never a percentage.** "84.5%" is a technical error — SUS runs 0–100 but is not a percentage. A test fails if `%` returns.
-- The community insight sits at the top of §08, **once**. A test pins the count.
+- The community insight leads the community section, **once**. A test pins the count.
 - Copy deliberately **omits** the unsourced "50% of patients" statistic, personas, empathy maps, the IA diagram, and the appointment-booking flow (a teammate's work). A Figma template wanted several back; they stay out.
+- **The “+” button:** the source notes list "added a label" after both test rounds, so the page only says it was unclear twice and is now labelled. Ask Dilip which round fixed it.
 - **UK English only.** A test scans rendered text for `utiliz`, `organiz`, `recogniz`, `analyz`, `specializ`, `color`, `behavior` and bare `toward`.
 
 > **Trap — the rejected-alternatives copy came from Dilip's recall** and is **not verifiable from the repo**. Confirm with him before publishing.
 
 ### Images
 
-15 files in `public/nextstep/` (912KB): 14 case-study screens plus the work-index thumbnail. The prototype link is live via `PROTOTYPE_URL` in `nextstep-screens.tsx`. Converted PNG → WebP with sharp (5.88MB → 0.82MB, −86%), style guide downscaled to 2400px.
+The prototype link is `PROTOTYPE_URL` in `nextstep-opening.tsx`. `guide-icons`, `guide-blues` and `guide-corners` are crops of the full-size style guide export. Converted PNG → WebP with sharp (5.88MB → 0.82MB, −86%), style guide downscaled to 2400px.
 
 **Everything routes through `next/image`.** `Figure` uses `fill` + `object-cover`.
 
 - Each ratio carries a **`sizes` hint** (`SIZES` in `figure.tsx`); without one the browser assumes `100vw` and over-fetches. Measured: a phone screen drops from the 830px source to a **256px candidate, 47KB → 15KB**. Keep `sizes` in step with the grid caps in `COLS`.
 - The `<img>` in `tilted-card.jsx` must stay a `motion.img` for the tilt, so it pulls src and srcset from **`getImageProps`** instead of rendering `<Image>`.
 - Only the case-study hero and the Hero portrait are `eager`; everything else is lazy. In Next 16 `priority` is **deprecated** — use `preload`, or `loading="eager"` as these do.
-- A test asserts every case-study figure points at `/_next/image` with a `srcset` and a `sizes`. It reads the **`src` attribute, not `currentSrc`**, because the screens are lazy and below the fold, so no candidate has resolved while the test runs.
+- A test asserts every NextStep screen points at `/_next/image` with a `sizes` hint. It reads the **`src` attribute, not `currentSrc`**, because the screens are lazy.
 
 > **Trap — slot ratios match the real exports, not idealised device sizes.** `phone` is `aspect-[830/1686]` and `wide` is `16/9`. Changing them to "clean" numbers such as `9/19.5` will start cropping the screens.
 
@@ -468,7 +474,7 @@ Added 2026-10-26. A solo concept for Cursor (Product Anatomy capstone): getting 
 - **Tables** use a local `Table` (real `<table>`, sr-only caption, scrolls inside `overflow-x-auto` on phones). The research tally is a small bar list on `bg-cobalt`.
 - **Images** in `public/cursor/` (WebP): prototype screens at 2160×1290 (`screen`, or `screenPair` two to a row), the self-serve test pages, a before/after pair at 12:5 (`pair`), and real Cursor screens. `panel` (4:3) holds chat crops. **Mac screens with "Caliber" or the nine questions are from a tutorial by a practised user and their captions say so**; only the Windows chat crop and the pen icon are Dilip's own runs. Never caption a tutorial screen as his.
 - **The prototype link** opens the live HTML prototype (a Claude artifact, shared by link) in a new tab. It is a stand-in: no real build, no real AI.
-- **It ends with a way on**, "Next: NextStep →" plus "← Back to all work". NextStep and Quietly still end at "Back to all work"; worth the same treatment.
+- **It ends with a way on**, "Next: NextStep →" plus "← Back to all work". NextStep ends on Cursor's poster. Quietly still ends at "Back to all work"; worth the same treatment.
 - **Work index:** project `03`, replacing the first "Coming soon" placeholder. The thumbnail is a crop of the final design's page area.
 
 ---

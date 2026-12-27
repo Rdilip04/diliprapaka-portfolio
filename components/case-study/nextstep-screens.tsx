@@ -1,247 +1,105 @@
-import { Body, Eyebrow, Section, SectionTitle } from "./section";
-import { FigureRow } from "./figure";
-import { Reveal } from "./reveal";
+import Image from "next/image";
+import { HomeStages } from "./home-stages";
+import { Phone } from "./phone";
+import { Sheet } from "./sheet";
+import { Finding, Lead, Prose } from "./words";
 
-// Paste the shared Figma prototype URL here and the link appears in §05.
-// Deliberately empty rather than a placeholder href — a dead link in a
-// portfolio is worse than no link, so nothing renders until this is set.
-const PROTOTYPE_URL: string =
-  "https://www.figma.com/proto/fgdAXF0fe4dQUbxoS5VI9f/NextStep--Grp-B3-?node-id=739-47057&starting-point-node-id=739%3A47057&scaling=scale-down&content-scaling=fixed";
+const EXERCISES = [
+  { screen: "exercise-list", alt: "The exercise list, with none of today’s three exercises done", place: "left-[4%] top-[41cqw] sm:left-[46cqw] sm:top-[9cqw]" },
+  { screen: "exercise-detail", alt: "One exercise on its own: a video, a 20-second timer, and Restart and Next buttons", place: "left-[31%] top-[49cqw] sm:left-[62cqw] sm:top-[4cqw]" },
+  { screen: "exercise-complete", alt: "The same list with all three exercises ticked off", place: "left-[58%] top-[41cqw] sm:left-[78cqw] sm:top-[9cqw]" },
+];
 
-function ScreenTitle({ children }: { children: React.ReactNode }) {
+const GUIDE = [
+  { src: "/nextstep/guide-icons.webp", alt: "NextStep’s icons: outlined for the menu, filled for controls, and coloured for each kind of exercise and group", width: 1300, height: 1096, place: "row-span-2" },
+  { src: "/nextstep/guide-blues.webp", alt: "NextStep’s blues, from pale to navy, above its greys", width: 1500, height: 455, place: "" },
+  { src: "/nextstep/guide-corners.webp", alt: "The four corner sizes used on every card and button", width: 1400, height: 581, place: "" },
+];
+
+export function NextStepHome() {
   return (
-    <h3 className="font-display text-subhead font-medium leading-[1.1] tracking-[-0.01em]">
-      {children}
-    </h3>
-  );
-}
-
-// Hairline-separated so each screen reads as its own record in a set, which is
-// the same structural language the work index uses.
-function Screen({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Reveal className="border-t border-ink/12 pt-10 md:pt-14">
-      <ScreenTitle>{title}</ScreenTitle>
-      <div className="mt-5 flex flex-col gap-6">{children}</div>
-    </Reveal>
-  );
-}
-
-function Points({ items }: { items: { term: string; detail: string }[] }) {
-  return (
-    <ul className="flex max-w-[62ch] flex-col gap-3">
-      {items.map((item) => (
-        <li key={item.term} className="flex gap-3">
-          <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-cobalt" />
-          <p className="font-sans text-base leading-[1.7] text-ink/75">
-            <span className="font-medium text-ink">{item.term}</span>:{" "}
-            {item.detail}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function NextStepScreens() {
-  return (
-    <Section id="screens" surface="canvas">
-      <Reveal>
-        <Eyebrow>05 · Design evolution</Eyebrow>
-        <SectionTitle>Three flows, taken end to end</SectionTitle>
-        <Body className="mt-6">
-          Each one traces back to a research finding: cognitive load, isolation,
-          motivation. I took all three from wireframe through mid-fidelity to
-          final hi-fidelity, alongside the secondary system screens below.
-        </Body>
-        {PROTOTYPE_URL && (
-          <a
-            href={PROTOTYPE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-8 inline-flex min-h-11 items-center gap-2 font-mono text-label uppercase tracking-[0.16em] text-cobalt-ink transition-opacity hover:opacity-70"
-          >
-            Open the interactive prototype
-            <span aria-hidden>↗</span>
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        )}
-      </Reveal>
-
-      <div className="mt-16 flex flex-col gap-14 md:gap-20">
-        <Screen title="Homepage">
-          <Body>
-            The homepage needed to answer one question immediately:{" "}
-            <span className="font-medium text-ink">
-              &ldquo;What do I do today?&rdquo;
-            </span>{" "}
-            I designed it around three priorities.
-          </Body>
-          <Points
-            items={[
-              {
-                term: "Recovery progress",
-                detail:
-                  "at the top, where the streak counter and progress bar give patients a reason to come back daily.",
-              },
-              {
-                term: "Today's Rehab Plan",
-                detail:
-                  "in the centre, with the exercises for today visible without scrolling.",
-              },
-              {
-                term: "Next appointment",
-                detail:
-                  "a quick reference so patients don't miss follow-ups.",
-              },
-            ]}
-          />
-          <Body>
-            An earlier version led with recovery progress, a large streak
-            counter at the top. I moved it down after realising the emotional
-            weight of &ldquo;you&apos;re on day 12&rdquo; isn&apos;t what
-            someone needs when they open the app. They need to know what to do
-            next. Progress became supporting context, not the headline.
-          </Body>
-          <FigureRow
-            cols={4}
-            items={[
-              {
-                label: "Sketch",
-                alt: "Homepage sketch",
-                src: "/nextstep/home-1-sketch.webp",
-              },
-              {
-                label: "Lo-fi",
-                alt: "Homepage low-fidelity wireframe",
-                src: "/nextstep/home-2-lofi.webp",
-              },
-              {
-                label: "Mid-fi",
-                alt: "Homepage mid-fidelity design",
-                src: "/nextstep/home-3-midfi.webp",
-              },
-              {
-                label: "Hi-fi",
-                alt: "Homepage final high-fidelity design",
-                src: "/nextstep/home-4-hifi.webp",
-              },
-            ]}
-            caption="The homepage moved through four stages, each driven by feedback."
-          />
-        </Screen>
-
-        <Screen title="Exercise screens">
-          <Body>
-            The exercise flow needed to work for users with limited mobility and
-            varying confidence with technology. Each exercise shows a video or
-            image demonstration, written instructions alongside it, and the
-            duration and rep count, with clear{" "}
-            <span className="font-medium text-ink">Restart</span> and{" "}
-            <span className="font-medium text-ink">Next</span> controls.
-          </Body>
-          <Body>
-            I used large tap targets and a simple linear flow (one exercise at a
-            time, no branching) to reduce cognitive load for users who may be
-            fatigued or in discomfort.
-          </Body>
-          <Body>
-            I considered a card-swipe pattern where users flick through
-            exercises like Tinder. It looked good, but it removed the sense of
-            a structured session. A linear list with clear progress felt more
-            like a plan and less like a game.
-          </Body>
-          <FigureRow
-            cols={3}
-            items={[
-              {
-                label: "Exercise list",
-                alt: "Exercise list screen",
-                src: "/nextstep/exercise-list.webp",
-              },
-              {
-                label: "Exercise detail",
-                alt: "Exercise detail screen",
-                src: "/nextstep/exercise-detail.webp",
-              },
-              {
-                label: "Completion",
-                alt: "Exercise completion screen",
-                src: "/nextstep/exercise-complete.webp",
-              },
-            ]}
-          />
-        </Screen>
-
-        <Screen title="Community">
-          <Body>
-            The community screen addresses the isolation finding from research.
-            Patients browse support groups by category (Mental Wellness, Heart
-            Health, Recovery Fitness, Health Diet, Chronic Illness) and join
-            conversations with others in similar situations.
-          </Body>
-          <Body>
-            I kept the layout simple: search bar, category cards with member
-            counts, and group guidelines visible before joining, so the barrier
-            to participation stays low.
-          </Body>
-          <Body>
-            Worth flagging: the categories here are broad health topics rather
-            than stroke-specific ones. In hindsight, stroke patients would
-            benefit more from condition-specific groups, such as &ldquo;Hand mobility
-            recovery,&rdquo; &ldquo;Managing fatigue,&rdquo; &ldquo;Returning to
-            daily activities&rdquo;, where shared experience is more directly
-            relevant. It&apos;s one of the first things I&apos;d redesign.
-          </Body>
-          <FigureRow
-            cols={3}
-            items={[
-              {
-                label: "Community",
-                alt: "Community landing screen",
-                src: "/nextstep/community-main.webp",
-              },
-              {
-                label: "Group browse",
-                alt: "Community group browsing screen",
-                src: "/nextstep/community-browse.webp",
-              },
-              {
-                label: "Group detail",
-                alt: "Community group detail screen",
-                src: "/nextstep/community-detail.webp",
-              },
-            ]}
-          />
-        </Screen>
-
-        {/* Secondary screens get one collage and a single line — they solved no
-            hard problem, so a deep-dive would dilute the three flows above. */}
-        <Reveal className="border-t border-ink/12 pt-10 md:pt-14">
-          <FigureRow
-            cols={2}
-            items={[
-              {
-                label: "Notifications",
-                alt: "Notifications screen",
-                src: "/nextstep/notifications.webp",
-              },
-              {
-                label: "Profile",
-                alt: "Profile screen",
-                src: "/nextstep/profile.webp",
-              },
-            ]}
-            caption="Secondary screens (Notifications & Profile) use standard iOS patterns to ensure a familiar, low-friction experience."
-          />
-        </Reveal>
+    <section id="screens" data-hour="1.4" className="scroll-mt-4 overflow-x-clip gutter py-16 lg:py-20">
+      <Finding>What do I do today?</Finding>
+      <Lead className="mt-6 lg:mt-8">That’s the one question the home screen has to answer.</Lead>
+      <div className="mt-10 lg:mt-12">
+        <HomeStages />
       </div>
-    </Section>
+      <div className="mt-10 grid gap-x-16 gap-y-6 lg:mt-12 lg:grid-cols-2">
+        <Prose>
+          My wireframe shouted about a 5-day streak. But someone recovering at home doesn’t need a score first. They need to know what to do next.
+        </Prose>
+        <Prose>
+          So the streak became a small ring. Today’s three exercises and one Start button take up the middle of the screen, with the next appointment just above.
+        </Prose>
+      </div>
+    </section>
+  );
+}
+
+export function NextStepExercises() {
+  return (
+    <section id="exercises" data-hour="1.7" className="gutter py-16 lg:py-20">
+      <Sheet tear={2} wear="b" ink="bg-[#3a36f0]" dots="bg-[#14106e] mask-[url(/wall/dots-fall.webp)]" className="aspect-[0.73] sm:aspect-[1.9]">
+        <h2 className="absolute left-[7cqw] top-[8cqw] font-poster text-[14.5cqw] font-bold leading-[0.88] tracking-[-0.03em] text-[#f4f3ee] sm:left-[4.5cqw] sm:top-[6cqw] sm:text-[10.4cqw]">
+          One
+          <br className="max-sm:hidden" /> exercise
+          <br /> at a time
+        </h2>
+        {EXERCISES.map(({ screen, alt, place }) => (
+          <Phone
+            key={screen}
+            screen={screen}
+            alt={alt}
+            sizes="(min-width: 640px) 20vw, 40vw"
+            className={`absolute! w-[38cqw] shadow-[-1.4cqw_1.6cqw_0_#ffd466] sm:w-[18.5cqw] sm:shadow-[-0.7cqw_0.8cqw_0_#ffd466] ${place}`}
+          />
+        ))}
+      </Sheet>
+      <div className="mt-10 grid gap-x-16 gap-y-6 lg:mt-14 lg:grid-cols-2">
+        <Prose>
+          Each exercise fills the screen: a video, a timer, and two buttons, Restart and Next. It asks for one thing at a time, because the person using it may be tired or sore.
+        </Prose>
+        <Prose>
+          I considered swiping through cards, like Tinder. But it lost the feeling of a proper session. A list you tick off, in order, keeps it.
+        </Prose>
+      </div>
+    </section>
+  );
+}
+
+export function NextStepStyle() {
+  return (
+    <section id="style" data-hour="2" className="gutter py-16 lg:py-20">
+      <Finding>Familiar on purpose</Finding>
+      <Lead className="mt-6 lg:mt-8">
+        Many people using this would be older, or living with the effects of a stroke. So I followed Apple’s iPhone guidelines, and the app works like the rest of their phone.
+      </Lead>
+      <div className="mt-10 grid max-w-[62rem] gap-4 sm:grid-cols-[0.92fr_1fr] sm:gap-6 lg:mt-12">
+        {GUIDE.map(({ src, alt, width, height, place }) => (
+          <Image key={src} src={src} alt={alt} width={width} height={height} sizes="(min-width: 640px) 31rem, 100vw" className={`hung h-full w-full object-cover ${place}`} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function NextStepCommunity() {
+  return (
+    <section id="community" data-hour="2.3" className="gutter grid gap-x-16 gap-y-12 py-20 lg:grid-cols-[7fr_5fr] lg:items-center lg:py-28">
+      <div>
+        <Finding>Joining takes trust</Finding>
+        <Lead className="mt-6 lg:mt-8">Joining a health community needs more trust-building than a standard social app.</Lead>
+        <Prose className="mt-6">
+          So you can read what a group is about, and its rules, before you join. That alone wasn’t enough: joining still confused people when we tested it.
+        </Prose>
+        <Prose className="mt-5">
+          My topics were too broad as well. “Heart Health” could be anyone. “Hand mobility recovery” or “Managing fatigue” would bring together people with something real in common. It’s one of the first things I’d redesign.
+        </Prose>
+      </div>
+      <div className="relative mx-auto aspect-[1.05] w-full max-w-[36rem]">
+        <Phone screen="community-browse" alt="The community home, with broad topics such as Mental Wellness and Heart Health" sizes="(min-width: 1024px) 20vw, 45vw" className="hung absolute! left-0 top-[8%] w-[44%] -rotate-3" />
+        <Phone screen="community-detail" alt="A group’s page, showing what it is about and its guidelines above the Join Group button" sizes="(min-width: 1024px) 22vw, 48vw" className="hung absolute! right-0 top-0 w-[49%] rotate-2" />
+      </div>
+    </section>
   );
 }

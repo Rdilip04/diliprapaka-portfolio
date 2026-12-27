@@ -106,7 +106,7 @@ test.describe("Quietly styles stay on the Quietly page", () => {
     await expect(page).toHaveURL(/\/work\/nextstep$/);
     const h1 = await page.getByRole("heading", { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily);
     expect(h1.toLowerCase()).not.toContain("outfit");
-    const bg = await page.locator("main section").first().evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bg).toBe("rgb(247, 248, 250)");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(247, 248, 250)");
+    await expect(page.locator("#outcome"), "the daylit wall shows through").toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 });

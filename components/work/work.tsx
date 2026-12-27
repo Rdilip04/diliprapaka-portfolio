@@ -1,6 +1,7 @@
 "use client";
 
 import { PROJECTS } from "@/lib/projects";
+import { CursorPoster } from "./cursor-poster";
 import { Exposures } from "./exposures";
 import { LoopingClip } from "./looping-clip";
 import { Poster } from "./poster";
@@ -12,17 +13,11 @@ const NEXTSTEP = [
   { src: "/nextstep/home-4-hifi.webp", alt: "The NextStep home screen, taken from pen sketch to final design" },
 ];
 
-const CURSOR = [
-  { src: "/cursor/screen-preview.webp", alt: "" },
-  { src: "/cursor/screen-selected.webp", alt: "" },
-  { src: "/cursor/screen-compare.webp", alt: "The Cursor concept: a design becomes an editable page while the full build is still running" },
-];
-
 // How each ball is lying before you open it.
-const TURN = { nextstep: [0, 1.2, 0.3], cursor: [0.9, 1.2, 0.3], quietly: [-0.9, 1.2, 0.3] } as const;
+const TURN = { nextstep: [0, 1.2, 0.3], quietly: [-0.9, 1.2, 0.3] } as const;
 
 export function Work() {
-  const [nextstep, cursor, quietly] = PROJECTS;
+  const [nextstep, , quietly] = PROJECTS;
   return (
     <section id="work" data-hour="1" className="scroll-mt-4 overflow-x-clip gutter pb-24 pt-24 lg:pb-32 lg:pt-32">
       <h2 className="painted -ml-[0.04em] whitespace-nowrap font-poster text-[length:min(17vw,25svh,20.5rem)] font-bold leading-[0.8] tracking-[-0.03em]">Selected work</h2>
@@ -41,19 +36,7 @@ export function Work() {
             </div>
           )}
         />
-        <Poster
-          project={cursor}
-          turn={TURN.cursor}
-          ink="bg-[#ffd466]"
-          dots="bg-[#ffb021] mask-[url(/wall/dots-side.webp)]"
-          line={"Edit while\nit builds."}
-          type="left-[5.2%] top-[6.5%] text-[14.5cqw] text-[#2521b0]"
-          picture={(progress) => (
-            <div className="absolute bottom-[8%] right-[5.2%] aspect-[2160/1290] w-[76%] overflow-hidden rounded-[1.2cqw] bg-[#181818] shadow-[-1.8cqw_2cqw_0_#2521b0]">
-              <Exposures frames={CURSOR} progress={progress} sizes="(min-width: 1024px) 50vw, 80vw" />
-            </div>
-          )}
-        />
+        <CursorPoster />
         <Poster
           project={quietly}
           turn={TURN.quietly}
