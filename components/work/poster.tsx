@@ -12,6 +12,7 @@ import { usePaper } from "./paper/use-paper";
  * One row of the list: a project screen-printed on a sheet that starts as a ball
  * of paper and unfolds when you reach it, with what it is and what came of it set large beside it. Each
  * poster has its own torn edge, wrinkles and wear, named after it in /public/wall.
+ * The words beside it stay in the reading font, so the poster is the only thing shouting.
  */
 export function Poster({
   project, ink, dots, line, type, turn, picture,
@@ -80,13 +81,16 @@ export function Poster({
           </div>
         </div>
         <div>
-          <h3 className="font-poster text-[clamp(2.75rem,5.6vw,6.5rem)] font-bold leading-[0.95] tracking-[-0.03em] text-ink">{project.title}</h3>
-          <p className="mt-4 max-w-xl text-pretty text-xl leading-snug text-ink lg:mt-6 lg:text-[clamp(1.375rem,1.9vw,2.125rem)]">{project.description}</p>
-          <p className="mt-5 max-w-xl text-lg leading-snug text-ink lg:mt-7 lg:text-xl lg:leading-snug">
-            <span className="block text-balance font-semibold">{project.outcome}.</span>
-            <span className="mt-1 block">{project.role}.</span>
-          </p>
-          <span className="mt-7 inline-flex min-h-12 items-center whitespace-nowrap rounded-full bg-ink px-7 text-base font-medium text-paper transition-[background-color,transform] duration-200 group-hover:bg-cobalt-ink group-active:scale-[0.97] lg:mt-9">
+          <div className="max-w-[19em] text-pretty text-[clamp(1.625rem,2.75vw,3rem)] leading-[1.16] tracking-[-0.025em] text-ink">
+            <h3 translate="no" className="inline font-bold">{project.title}.</h3> <p className="inline">{project.description}</p>
+          </div>
+          <dl className="mt-7 grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-2 text-base leading-snug text-ink lg:mt-9 lg:text-lg lg:leading-snug">
+            <dt className="text-ink/80">Result</dt>
+            <dd className="max-w-[24em] text-balance text-xl font-semibold leading-snug text-cobalt-ink lg:text-2xl lg:leading-snug">{project.outcome}</dd>
+            <dt className="text-ink/80">Project</dt>
+            <dd className="text-pretty">{project.role}</dd>
+          </dl>
+          <span className="mt-7 inline-block text-lg font-semibold leading-tight text-ink underline decoration-cobalt decoration-[3px] underline-offset-[0.4em] transition-[text-decoration-thickness,translate] duration-200 group-hover:decoration-[6px] group-active:translate-y-0.5 lg:mt-9 lg:text-xl">
             Read case study
           </span>
         </div>

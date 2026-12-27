@@ -2,7 +2,7 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 194/194 · production build green
+**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 195/195 · production build green
 **Last updated:** 2026-12-28 (the poster homepage, §0)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
@@ -22,7 +22,7 @@ Conventions used below:
 |---|---|---|
 | Wall | `components/wall` | A fixed WebGL wall with window light that changes by section (`data-hour`), and at night in the dark theme. Colours in `palette.ts`. |
 | Hero | `components/hero` | His name painted on the wall. The ID badge (`hero-badge.tsx`) is put away, not deleted. |
-| Selected work | `components/work` | Each project is a ball of paper that unfolds into a poster when you reach it. Clicking opens it early. |
+| Selected work | `components/work` | Each project is a ball of paper that unfolds into a poster when you reach it. Clicking opens it early. The words beside it stay in the reading font, with no paper and no poster lettering, so only the poster is loud: name and description as one sentence, then Result (cobalt) and Project. |
 | How I work | `components/practice` | One painted sentence with pasted scraps; each opens a sheet. |
 | About | `components/about` | "Same me, new poster": one poster a year, from his own photos. |
 | Footer | `components/contact` | Links above a printed landscape, with no band between it and About. |

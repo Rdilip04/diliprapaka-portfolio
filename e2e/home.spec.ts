@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { DAY, lightAt } from "../components/wall/palette";
 
 test.describe("The light on the wall", () => {
@@ -113,6 +113,21 @@ test.describe("Selected work", () => {
     await page.locator("#work").getByRole("heading", { name: "Cursor" }).click();
     // Test browsers draw the paper without a graphics card, which can hold the page up.
     await expect(page).toHaveURL(/\/work\/cursor$/, { timeout: 15_000 });
+  });
+
+  test("lets only the poster shout: the words beside it are calmer, with the result standing out", async ({ page }) => {
+    await page.goto("/");
+    const results = [/^1st\splace, BCU Innovation Fest\s2025$/, /^All three testers misread the wait, so I redesigned around\sit$/, /^Interface craft and a 60-second\sfilm$/];
+    const poster = await page.locator("#work h2").evaluate((el) => getComputedStyle(el).fontFamily);
+    for (const [i, result] of results.entries()) {
+      const row = page.locator("#work li").nth(i);
+      const look = (part: Locator) => part.evaluate((el) => ({ family: getComputedStyle(el).fontFamily, size: parseFloat(getComputedStyle(el).fontSize) }));
+      const [name, came, rest] = await Promise.all([row.getByRole("heading"), row.getByRole("definition").first(), row.getByRole("definition").last()].map(look));
+      await expect(row.getByRole("definition").first()).toHaveText(result);
+      expect(name.family).not.toBe(poster);
+      expect(name.size).toBeGreaterThan(came.size);
+      expect(came.size).toBeGreaterThan(rest.size);
+    }
   });
 
   test("shows flat posters when the paper cannot load", async ({ page }) => {
