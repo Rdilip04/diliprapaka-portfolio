@@ -555,11 +555,13 @@ test.describe("The end of the page", () => {
     await expect(page.locator("#approach")).toBeInViewport({ timeout: 15_000 });
   });
 
-  test("stays dark on the Quietly page, which is dark in both themes", async ({ page }) => {
+  test("follows the theme on the Quietly page, like everywhere else", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await page.goto("/work/quietly");
     const heading = page.getByRole("heading", { name: "Hiring a junior designer? Let’s talk." });
-    await expect(heading).toHaveCSS("color", "rgb(246, 227, 191)");
+    await page.goto("/work/cursor");
+    const elsewhere = await heading.evaluate((el) => getComputedStyle(el).color);
+    await page.goto("/work/quietly");
+    await expect(heading).toHaveCSS("color", elsewhere);
   });
 });
 

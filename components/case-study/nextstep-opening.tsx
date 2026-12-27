@@ -17,7 +17,7 @@ export function NextStepOpening() {
   return (
     <Opening
       project={PROJECTS[0]}
-      prototype={PROTOTYPE_URL}
+      action={{ label: "Try the prototype", href: PROTOTYPE_URL }}
       ink="bg-[#3a36f0]"
       dots="bg-[#14106e] mask-[url(/wall/dots-fall.webp)]"
       facts={FACTS}

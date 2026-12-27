@@ -24,8 +24,10 @@ export function NextStepTesting() {
       <div className="mt-12 grid gap-x-16 gap-y-10 lg:mt-14 lg:grid-cols-[5fr_7fr] lg:items-center">
         <div className="mx-auto w-full max-w-[27rem] lg:mx-0">
           <Compare
-            before={{ src: "/nextstep/colours-before.webp", alt: "The home screen before testing, in muted teal" }}
-            after={{ src: "/nextstep/colours-after.webp", alt: "The home screen after testing, in brighter blue with a call button at the top" }}
+            before={{ src: "/nextstep/colours-before.webp", alt: "The home screen before testing, in muted teal", name: "Before testing" }}
+            after={{ src: "/nextstep/colours-after.webp", alt: "The home screen after testing, in brighter blue with a call button at the top", name: "After" }}
+            label="Show more of the screen before testing, or after it"
+            shape="aspect-[770/962] rounded-[2.5%/2%]"
             sizes="(min-width: 1024px) 27rem, 90vw"
           />
         </div>

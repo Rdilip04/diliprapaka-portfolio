@@ -20,7 +20,7 @@ export function CursorOpening() {
   return (
     <Opening
       project={PROJECTS[1]}
-      prototype={PROTOTYPE_URL}
+      action={{ label: "Try the prototype", href: PROTOTYPE_URL }}
       ink="bg-[#ffd466]"
       dots="bg-[#ffb021] mask-[url(/wall/dots-side.webp)]"
       facts={FACTS}

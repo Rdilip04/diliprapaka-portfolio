@@ -2,8 +2,8 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 210/210 · production build green
-**Last updated:** 2026-12-28 (the poster homepage, §0; the NextStep and Cursor case studies, §8 and §8b)
+**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 219/219 · production build green
+**Last updated:** 2026-12-28 (the poster homepage, §0; the three case studies, §8, §8a and §8b)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
 
@@ -30,7 +30,7 @@ Conventions used below:
 
 **Type:** Boldonse ("Gig poster", self-hosted in `app/fonts` with its licence) for display, Instrument Sans for reading.
 
-> **Locked (Dilip, 2026-12-25): the whole theme is the same from top to bottom.** NextStep (§8) and Cursor (§8b) follow it. Quietly does not yet.
+> **Locked (Dilip, 2026-12-25): the whole theme is the same from top to bottom.** All three case studies follow it: NextStep (§8), Quietly (§8a) and Cursor (§8b).
 
 > **Side margins come from one utility, `gutter`** (`globals.css`). Every section on the wall uses it, so they share a left edge at any width. Do not add `px-*` or `max-w-*` to a section.
 
@@ -415,49 +415,22 @@ The prototype link is `PROTOTYPE_URL` in `nextstep-opening.tsx`. `guide-icons`, 
 
 ## 8a. Case study — `/work/quietly`
 
-Added 2026-10-24. Ported from the approved design mock in the Quietly project (`F:\Websites opus 5.5\quietly\case-study\`, with its decisions in `quietly/LOG.md`). Unlike NextStep, this page is set **in the product's own world**, not the portfolio's: night ink `#0E1714`, lantern gold `#F2C46B`, Outfit for the story voice and the system rounded face (Figtree as fallback) for interface text.
+A solo iPhone app concept, October 2026. Rebuilt 2026-12-28 on the wall, in the same style as NextStep and Cursor. This replaces the first version, which was set in the product's own night and gold with its own fonts (Dilip's lock of 23 October). His later lock, one theme from top to bottom (§0), wins.
 
-> **Locked (Dilip, 2026-10-23) — the two-typeface and mono-label rules do not apply inside this page or the Quietly work row.** They are Quietly's own type. The rest of the portfolio keeps §4 and §6 unchanged.
+Order: the finding, the film, the problem, the evening, the storm I took out, the month of moons, the price, three claims that weren't true, what is not proven, then NextStep's poster.
 
-**Two page rules**, the same as the app's: gold means you can press it, and a panel means you can touch it (playground tiles, the Nights phone, the threshold demo). Everything else sits on hairlines.
+- **`Opening`** takes an `action` (`label`, `href`). Here it jumps to the film, because the Figma file is out of date.
+- **`Evening`** (`quietly-evening.tsx`): one press plays three phones in turn. Nothing plays until it is pressed. `reminder.mp4` is `bedtime.mp4` without its fade to black, so the first phone does not end on a black screen.
+- **`Compare`** is shared with NextStep. It now takes the names, the shape and where the line rests. On Quietly it rests at 97, because at the middle the two headlines run together.
+- **`Moons`** (`quietly-moons.tsx`) are radio buttons, so the month is one tab stop with arrow keys. The 18 nights match the app's Nights screen: 14 quiet, 3 late, 1 without data.
+- **`Film`** plays muted while mostly on screen, with pause and sound always visible. Under Reduce Motion it waits on the still.
+- **`NextStepPoster`** is shared with the homepage.
 
-### How it is built
+> **Locked — the honest lines stay.** "Nobody has used it yet, so this is a bet, not a result.", "Claude built the screens from my rules", "I haven't interviewed anyone yet" and "The £9.99 is a placeholder." `e2e/quietly.spec.ts` asserts them.
 
-| Piece | Where |
-|---|---|
-| Page (server component) | `app/work/quietly/page.tsx` |
-| Styles | `app/work/quietly/quietly.css`: tokens on `.qcs` (the wrapper), every other rule under `.qcs-main` (the page's own `<main>`) |
-| Interactive parts (client) | `components/quietly/`: `film`, `compare`, `live-phone`, `month`, `story-demos`, `playground` |
-| Icons | `components/quietly/icon.tsx`: the 41 Phosphor icons in use (MIT), inlined as paths. No icon font, no dependency |
-| Art | `lib/quietly/art.js`: a copy of the Quietly art kit. The page draws the hero, the interlude and Nori with it at build time |
-| Assets | `public/quietly/`: screens and the 22 October befores (WebP), film clips with stills, the 2.6 MB web film, `plate.svg` for the work row |
-| Work row | `components/quietly/work-row.css` plus a `theme: "quietly"` project in `lib/projects.ts` |
-
-> **Trap — the stylesheet must stay scoped.** Next keeps a global stylesheet loaded after client navigation (see the Next CSS docs), so a bare selector here would restyle NextStep and the homepage once someone has visited Quietly. Tokens sit on `.qcs`, and every rule sits under `.qcs-main`, which is the page's `<main>` only. The shared Nav and Footer are inside `.qcs` but outside `.qcs-main`. The Nav follows the page because `.qcs` re-maps `--color-ink`, `--color-paper`, `--color-canvas`, `--color-mist` and the cobalt accent to Quietly's night and gold. A test navigates from Quietly to NextStep and checks that nothing is left behind.
-
-> **Trap — class names Tailwind also knows.** Tailwind scans this page too. `ring` and `grid` would have become real utilities (a box-shadow ring on the hatch, `display: grid` on an SVG group). They are `hatch-ring` and `grid-lines`. Check any new class name against Tailwind's utilities.
-
-> **Trap — the a11y probe reads the nearest ancestor background.** Text over art needs a real `background-color` on an ancestor: the interlude has its light colour under the art, and the work row puts the night colour on the link itself rather than on the decorative plate behind it.
-
-### The Selected work row
-
-Quietly is project `02`. On hover or keyboard focus the row becomes a nameplate:
-- a night wash, with the grove (`plate.svg`) sliding in from the right;
-- the quiet moon wordmark in place of the title, and a gold "iOS concept" badge;
-- the grown thumbnail plays a short film loop.
-
-The wash waits 80 ms, so a pointer passing over the list doesn't flash it. Below `md` the row wears a quiet version of the nameplate at rest, and the loop never plays there or under Reduce Motion. NextStep's row is unchanged, and the existing work tests still hold.
-
-### Motion
-
-No entrance animation on scroll. Motion is kept for the moments that mean something:
-- **The film:** plays muted while mostly on screen, with pause and sound always visible. Under Reduce Motion it waits on the still.
-- **Four live phones:** hover or focus plays one moment from the film; a tap toggles.
-- **The demos:** the sheet, the weather crossfade, the break menu, the hatch, Nori's hop and the springs.
-
-### Open
-- The Figma prototype it links to still shows the rules of 22 October. The page says so.
-- **SF Pro Rounded:** rounded text on Apple devices comes from the system (`ui-rounded`). Everywhere else it falls back to Figtree.
+- **Every fact comes from the project's own `LOG.md`** (`F:\Websites opus 5.5\quietly\`). Never write a guess as a finding. Don't claim "no streaks": the rule behind it was dropped.
+- **Open:** the Figma file still shows the rules of 22 October, and the page says so.
+- **No longer used, not deleted:** `quietly.css`, `lib/quietly/art.js`, `components/quietly/` apart from `film` and `icon`, `plate.svg`, and the pictures the old page showed.
 
 ## 8b. Case study — `/work/cursor`
 
@@ -478,7 +451,7 @@ Rebuilt 2026-12-28 on the wall, in the same style as NextStep. Order: the findin
 - **Order:** NextStep 01, Cursor 02, Quietly 03. The Cursor page ends with "Next: Quietly →".
 - **Images** in `public/cursor/`. The page shows close-ups, because the full window is unreadable at half width. **The nine-questions and "Caliber" screens are from a tutorial**; only the chat about Vite is certainly Dilip's own run. Never caption a tutorial screen as his.
 - **The prototype link** opens the live HTML prototype (a Claude artifact, shared by link) in a new tab. It is a stand-in: no real build, no real AI.
-- **It ends on Quietly's poster.** Quietly still ends at "Back to all work"; worth the same treatment.
+- **It ends on Quietly's poster**, and Quietly ends on NextStep's, so the three go round.
 - **Work index:** project `03`, replacing the first "Coming soon" placeholder. The thumbnail is a crop of the final design's page area.
 
 ---

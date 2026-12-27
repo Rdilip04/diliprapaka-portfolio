@@ -1,88 +1,69 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
-import { Icon } from "./icon";
+import { usePrefersReducedMotion } from "@/lib/use-media";
 
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const button =
+  "min-h-12 rounded-lg bg-[#2f2be6] px-5 text-base font-semibold text-[#f4f3ee] transition-[scale,background-color] duration-150 hover:bg-[#2521b0] active:scale-[0.98] lg:min-h-14 lg:px-6 lg:text-lg";
 
 /* Plays muted on its own while it is mostly on screen, with pause and sound
    always visible. Under Reduce Motion it waits on the still until asked. */
 export function Film() {
-  const video = useRef<HTMLVideoElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const userPaused = useRef(false);
-  const reduce = useReducedMotion();
+  const ref = useRef<HTMLVideoElement>(null);
+  const paused = useRef(false);
+  const still = usePrefersReducedMotion();
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
-  const [time, setTime] = useState({ now: 0, total: 60 });
 
   useEffect(() => {
-    const v = video.current;
-    const f = frame.current;
-    if (!v || !f || reduce) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.intersectionRatio > 0.5 && v.paused && !userPaused.current) v.play().catch(() => {});
-        else if (e.intersectionRatio < 0.2 && !v.paused) v.pause();
-      },
-      { threshold: [0, 0.2, 0.5, 1] },
-    );
-    io.observe(f);
-    return () => io.disconnect();
-  }, [reduce]);
+    const video = ref.current;
+    if (!video || still) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio > 0.5 && !paused.current) video.play().catch(() => {});
+      else if (entry.intersectionRatio < 0.2) video.pause();
+    }, { threshold: [0, 0.2, 0.5, 1] });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [still]);
 
   const toggle = () => {
-    const v = video.current;
-    if (!v) return;
-    userPaused.current = !v.paused;
-    if (v.paused) v.play().catch(() => {});
-    else v.pause();
+    const video = ref.current;
+    if (!video) return;
+    paused.current = !video.paused;
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
   };
 
   const toggleSound = () => {
-    const v = video.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setMuted(v.muted);
-    if (!v.muted && v.paused) v.play().catch(() => {});
+    const video = ref.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setMuted(video.muted);
+    if (!video.muted && video.paused) toggle();
   };
 
   return (
     <figure>
-      <div className="film-frame" ref={frame}>
-        <video
-          ref={video}
-          playsInline
-          muted
-          loop
-          preload="metadata"
-          poster="/quietly/film-poster.webp"
-          aria-label="Quietly launch film, 60 seconds, with a voice-over and captions"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onTimeUpdate={(e) => setTime({ now: e.currentTarget.currentTime, total: e.currentTarget.duration || 60 })}
-        >
-          <source src="/quietly/film.mp4" type="video/mp4" />
-        </video>
-        <div className="film-bar glass-thin">
-          <button className="icon-btn gold" type="button" onClick={toggle} aria-label={playing ? "Pause the film" : "Play the film"}>
-            <Icon name={playing ? "pause-fill" : "play-fill"} />
-          </button>
-          <button className="icon-btn" type="button" onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"}>
-            <Icon name={muted ? "speaker-slash-bold" : "speaker-high-bold"} />
-          </button>
-          <div className="film-track" aria-hidden="true">
-            <i style={{ width: `${(time.now / time.total) * 100}%` }} />
-          </div>
-          <span className="film-time" aria-hidden="true">
-            {fmt(time.now)} / {fmt(time.total)}
-          </span>
-        </div>
-      </div>
-      <figcaption className="foot film-note">
-        The 60 second launch film, made in Remotion from the same design system as the screens. The captions repeat the
-        voice-over word for word.
+      <video
+        ref={ref}
+        playsInline
+        muted
+        loop
+        preload="metadata"
+        poster="/quietly/film-poster.webp"
+        aria-label="The Quietly film, 60 seconds, with a voice-over and captions"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        className="hung aspect-video w-full rounded-lg bg-[#0e1714]"
+      >
+        <source src="/quietly/film.mp4" type="video/mp4" />
+      </video>
+      <figcaption className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5">
+        <span className="flex gap-3">
+          <button type="button" onClick={toggle} className={button}>{playing ? "Pause" : "Play"}<span className="sr-only"> the film</span></button>
+          <button type="button" onClick={toggleSound} className={button}>{muted ? "Sound on" : "Sound off"}</button>
+        </span>
+        <span className="text-pretty text-base leading-snug text-ink lg:text-lg lg:leading-snug">One minute. The voice is AI, and the captions match it word for word.</span>
       </figcaption>
     </figure>
   );

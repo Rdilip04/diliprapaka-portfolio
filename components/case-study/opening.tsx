@@ -18,10 +18,11 @@ const link =
  * edge, with the result printed on it. Everything to read sits on the wall below.
  */
 export function Opening({
-  project, prototype, ink, dots, words, picture, facts,
+  project, action, ink, dots, words, picture, facts,
 }: {
   project: Project;
-  prototype: string;
+  /** The main thing to do: a link out to a prototype, or a jump to something on the page. */
+  action: { label: string; href: string };
   ink: string;
   dots: string;
   words: ReactNode;
@@ -50,9 +51,13 @@ export function Opening({
             <h1 translate="no" className="inline font-bold">{project.title}</h1><span aria-hidden className="font-bold">.</span> <p className="inline">{project.description}</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-8 gap-y-1 lg:mt-8">
-            <a href={prototype} target="_blank" rel="noopener noreferrer" className={link}>
-              Try the prototype<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            {action.href.startsWith("#") ? (
+              <a href={action.href} className={link}>{action.label}</a>
+            ) : (
+              <a href={action.href} target="_blank" rel="noopener noreferrer" className={link}>
+                {action.label}<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
             <Link href="/#work" className={link}>All work</Link>
           </div>
         </div>
