@@ -39,7 +39,7 @@ function FooterLink({ label, href }: { label: string; href: string }) {
 export function Contact() {
   return (
     <footer id="contact" className="relative overflow-x-clip text-ink">
-      <div className="relative z-[1] mx-auto grid max-w-[110rem] gap-x-16 gap-y-12 px-6 pt-20 sm:px-10 lg:grid-cols-[6fr_5fr] lg:pt-24">
+      <div className="relative z-[1] gutter grid gap-x-16 gap-y-12 pt-20 lg:grid-cols-[6fr_5fr] lg:pt-24">
         <div>
           <h2 className="painted text-balance pb-[0.16em] font-poster text-[clamp(2.75rem,5.4vw,5.5rem)] [mask-position:60px_0] font-bold leading-[0.96]">
             Hiring a junior designer? Let’s talk.
@@ -70,7 +70,7 @@ export function Contact() {
       </div>
       <Scene />
       <div className="ground relative bg-ground text-shell-fg">
-        <div className="mx-auto flex max-w-[110rem] flex-col gap-1 px-6 pb-7 text-sm sm:flex-row sm:justify-between sm:px-10">
+        <div className="gutter flex flex-col gap-1 pb-7 text-sm sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} Dilip Rapaka</p>
           <p>Designed and built by Dilip.</p>
         </div>

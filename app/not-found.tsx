@@ -7,7 +7,7 @@ export default function NotFound() {
     <>
       <Wall />
       <Nav />
-      <main id="main" className="mx-auto flex min-h-svh max-w-[90rem] flex-col justify-center px-6 sm:px-10">
+      <main id="main" className="gutter flex min-h-svh flex-col justify-center">
         <h1 className="font-poster text-poster text-ink">Nothing hangs here.</h1>
         <p className="mt-6 max-w-md text-lead leading-relaxed text-ink/85">
           This page doesn’t exist, or it has moved. My work is still on the homepage.

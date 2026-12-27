@@ -48,7 +48,7 @@ export function Story({ step, near, onClose, ref }: { step: Step; near: boolean;
         <button
           type="button"
           onClick={onClose}
-          className="absolute -top-3 right-2 z-10 min-h-12 rounded-full bg-[#0b0d12] px-6 text-base font-medium text-[#f2f4f8] transition-transform duration-200 focus-visible:rounded-full! active:scale-[0.97] landscape:right-6"
+          className="absolute -top-3 right-2 z-10 min-h-12 rounded-full bg-[#0b0d12] px-6 text-base font-medium text-[#f2f4f8] transition-transform duration-200 active:scale-[0.97] landscape:right-6"
         >
           Close
         </button>

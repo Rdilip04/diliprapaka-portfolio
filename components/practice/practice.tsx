@@ -63,9 +63,9 @@ export function Practice() {
   };
 
   return (
-    <section ref={section} id="approach" data-hour="2" className="flex flex-col justify-center px-6 py-24 sm:px-10 lg:min-h-svh lg:py-32">
+    <section ref={section} id="approach" data-hour="2" className="flex flex-col justify-center gutter py-24 lg:min-h-svh lg:py-32">
       <h2 className="text-lead font-semibold text-ink">How I work</h2>
-      <p className="mt-6 font-poster text-[15vw] font-bold leading-[1.14] md:text-[min(9.6vw,18.5svh)] md:leading-[1.08]">
+      <p className="mt-6 font-poster text-[15vw] font-bold leading-[1.14] md:text-[min(9.6vw,18.5svh,10.65rem)] md:leading-[1.08]">
         <span className="painted">I ask people</span>{" "}
         <Scrap step={ASK} onOpen={open("ask")} className="w-[2em] -rotate-[4deg]">
           <span className="absolute inset-0 grid place-items-center text-[0.34em] italic leading-none tracking-[-0.02em]">

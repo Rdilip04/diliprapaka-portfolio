@@ -563,6 +563,39 @@ test.describe("Finding your way", () => {
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   });
 
+  test("takes “Let’s talk” to the footer, where the email can be copied", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("main").getByRole("link", { name: "Let’s talk" }).click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.getByRole("button", { name: "Copy email" })).toBeInViewport({ timeout: 15_000 });
+  });
+
+  test("keeps round buttons round when the keyboard reaches them", async ({ page }) => {
+    await page.goto("/");
+    const button = page.getByRole("link", { name: "See my work" });
+    const radius = () => button.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius));
+    const resting = await radius();
+    await page.keyboard.press("Tab");
+    await button.focus();
+    await expect(button).toHaveCSS("outline-style", "solid");
+    expect(await radius()).toBe(resting);
+  });
+
+  for (const width of [390, 1440, 1920, 2560]) {
+    test(`starts every section on the same left edge at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: Math.max(844, Math.round(width * 0.5625)) });
+      await page.goto("/");
+      const edges = await page.evaluate(() =>
+        ["#work p", "#approach h2", "#about p", "#contact h2", "#contact .ground p"].map((s) =>
+          Math.round(document.querySelector(s)!.getBoundingClientRect().left),
+        ),
+      );
+      edges.push(await page.getByText("I turn hard problems").evaluate((el) => Math.round(el.getBoundingClientRect().left)));
+      expect(new Set(edges).size, edges.join(", ")).toBe(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
   test("copies the email address and says so", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/");

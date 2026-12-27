@@ -1,5 +1,3 @@
-import { EMAIL } from "@/lib/contact";
-
 /**
  * His name, painted on the wall. Nothing between the lettering and the page may
  * open a stacking context, or the paint stops blending with the wall.
@@ -10,7 +8,7 @@ export function Hero() {
   return (
     <section
       data-hour="0"
-      className="relative flex min-h-[max(86svh,36rem)] sm:min-h-[max(100svh,40rem)] flex-col justify-end overflow-x-clip px-6 pb-8 pt-24 sm:px-10 lg:pb-10 lg:pt-20"
+      className="relative flex min-h-[max(86svh,36rem)] sm:min-h-[max(100svh,40rem)] flex-col justify-end overflow-x-clip gutter pb-8 pt-24 lg:pb-10 lg:pt-20"
     >
       <h1 className="painted anim-paint -ml-[0.04em] font-poster text-mural font-bold leading-[0.8]">
         Hi, I’m
@@ -33,7 +31,7 @@ export function Hero() {
             See my work
           </a>
           <a
-            href={`mailto:${EMAIL}`}
+            href="#contact"
             className="inline-flex min-h-12 items-center text-base font-medium text-ink underline decoration-ink/40 decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink"
           >
             Let’s talk

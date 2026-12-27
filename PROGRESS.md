@@ -2,7 +2,7 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 188/188 · production build green
+**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 194/194 · production build green
 **Last updated:** 2026-12-28 (the poster homepage, §0)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
@@ -31,6 +31,8 @@ Conventions used below:
 **Type:** Boldonse ("Gig poster", self-hosted in `app/fonts` with its licence) for display, Instrument Sans for reading.
 
 > **Locked (Dilip, 2026-12-25): the whole theme is the same from top to bottom.** The case studies do not follow it yet; that is the next piece of work.
+
+> **Side margins come from one utility, `gutter`** (`globals.css`). Every section on the wall uses it, so they share a left edge at any width. Do not add `px-*` or `max-w-*` to a section.
 
 > **Trap: painted headings blend with the wall.** Nothing between `.painted` and the page may open a stacking context.
 

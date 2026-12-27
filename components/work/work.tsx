@@ -24,8 +24,8 @@ const TURN = { nextstep: [0, 1.2, 0.3], cursor: [0.9, 1.2, 0.3], quietly: [-0.9,
 export function Work() {
   const [nextstep, cursor, quietly] = PROJECTS;
   return (
-    <section id="work" data-hour="1" className="scroll-mt-4 overflow-x-clip px-6 pb-24 pt-24 sm:px-10 lg:pb-32 lg:pt-32">
-      <h2 className="painted -ml-[0.04em] whitespace-nowrap font-poster text-[length:min(17vw,25svh)] font-bold leading-[0.8] tracking-[-0.03em]">Selected work</h2>
+    <section id="work" data-hour="1" className="scroll-mt-4 overflow-x-clip gutter pb-24 pt-24 lg:pb-32 lg:pt-32">
+      <h2 className="painted -ml-[0.04em] whitespace-nowrap font-poster text-[length:min(17vw,25svh,20.5rem)] font-bold leading-[0.8] tracking-[-0.03em]">Selected work</h2>
       <p className="mt-6 text-xl text-ink lg:mt-8">Every project starts as a mess.</p>
       <ul className="mt-10 grid gap-y-20 lg:gap-y-28">
         <Poster

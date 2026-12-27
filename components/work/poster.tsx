@@ -86,7 +86,7 @@ export function Poster({
             <span className="block text-balance font-semibold">{project.outcome}.</span>
             <span className="mt-1 block">{project.role}.</span>
           </p>
-          <span className="mt-7 inline-flex min-h-12 items-center whitespace-nowrap rounded-full bg-ink px-7 text-base font-medium text-paper transition-colors duration-200 group-hover:bg-cobalt-ink lg:mt-9">
+          <span className="mt-7 inline-flex min-h-12 items-center whitespace-nowrap rounded-full bg-ink px-7 text-base font-medium text-paper transition-[background-color,transform] duration-200 group-hover:bg-cobalt-ink group-active:scale-[0.97] lg:mt-9">
             Read case study
           </span>
         </div>

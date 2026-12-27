@@ -6,7 +6,7 @@ export function About() {
     <section
       id="about"
       data-hour="3"
-      className="mx-auto grid max-w-[110rem] scroll-mt-4 items-center gap-x-16 gap-y-14 overflow-x-clip px-6 py-20 sm:px-10 lg:min-h-svh lg:grid-cols-[5fr_7fr] lg:py-28"
+      className="gutter grid scroll-mt-4 items-center gap-x-16 gap-y-14 overflow-x-clip py-20 lg:min-h-svh lg:grid-cols-[5fr_7fr] lg:py-28"
     >
       <div>
         <h2 className="sr-only">About</h2>

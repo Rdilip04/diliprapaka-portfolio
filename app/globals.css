@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Enable class-based dark variant (used to force the loader's dark look). */
+/* Enable class-based dark variant (set by the light switch, see lib/theme.ts). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -93,7 +93,7 @@
    ⚠️ The swap ALSO has to suppress every element's own `transition-colors` for
    one frame, or Chrome never re-resolves `var(--color-ink)` and 15 elements keep
    the previous theme's colour permanently. That is done by injecting a style tag
-   in `ThemeToggle` — a rule here could not win the cascade against Tailwind's
+   in `lib/theme.ts` — a rule here could not win the cascade against Tailwind's
    utilities. See the comment there before changing either. */
 
 html {
@@ -151,9 +151,21 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-cobalt);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
+::selection {
+  background-color: var(--color-cobalt);
+  color: var(--color-paper);
+}
+
+/* The page's side margins. Past 110rem the content stops growing, and every
+   section on the wall keeps the same left edge. */
+@utility gutter {
+  padding-inline: 1.5rem;
+  @variant sm {
+    padding-inline: max(2.5rem, calc((100% - 110rem) / 2 + 2.5rem));
+  }
+}
 
 /* Entrance reveals — CSS-driven so they run at first paint (no JS/hydration
    gate) and can never ship the content blank. Reduced-motion is handled by the
@@ -286,76 +298,9 @@ body:where(.dark, .dark *)::before {
   background: linear-gradient(to bottom, transparent, var(--color-ground) 80%);
 }
 
-/* The sun slider: a day-long track with the sun as its handle. */
-.sun-slider {
-  display: block;
-  width: 100%;
-  height: 2.75rem;
-  appearance: none;
-  background: transparent;
-  cursor: grab;
-}
-.sun-slider:active {
-  cursor: grabbing;
-}
-.sun-slider::-webkit-slider-runnable-track {
-  height: 0.75rem;
-  border-radius: 999px;
-  background: linear-gradient(to right, #b3c1e8, #dfe5f4, #d2c8ec, #e58f8f);
-}
-.sun-slider::-moz-range-track {
-  height: 0.75rem;
-  border-radius: 999px;
-  background: linear-gradient(to right, #b3c1e8, #dfe5f4, #d2c8ec, #e58f8f);
-}
-.sun-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-top: -0.75rem;
-  border: 3px solid #14181f;
-  border-radius: 50%;
-  background: var(--color-note);
-}
-.sun-slider::-moz-range-thumb {
-  width: 2rem;
-  height: 2rem;
-  border: 3px solid #14181f;
-  border-radius: 50%;
-  background: var(--color-note);
-}
-
-/* Before and after: a real range input laid over the pictures, so the arrow
-   keys move it as well as a drag. */
-.before-after input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  appearance: none;
-  background: transparent;
-  cursor: ew-resize;
-  touch-action: pan-y;
-}
-.before-after input::-webkit-slider-thumb {
-  appearance: none;
-  width: 2.75rem;
-  height: 100%;
-  opacity: 0;
-}
-.before-after input::-moz-range-thumb {
-  width: 2.75rem;
-  height: 100%;
-  opacity: 0;
-}
-.before-after:has(input:focus-visible) {
-  outline: 2px solid var(--color-cobalt);
-  outline-offset: 3px;
-}
-
 @media (min-width: 64rem) {
   :root {
-    --text-mural: min(21.6vw, 34svh);
+    --text-mural: min(21.6vw, 34svh, 27rem);
   }
 }
 
