@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Martian_Mono } from "next/font/google";
-import SparkLayer from "@/components/SparkLayer";
+import localFont from "next/font/local";
 import "./globals.css";
 
-// One family for display and body. Instrument Sans carries a real italic (the
-// emphasis on "hard" and "that matters" depends on it) and a width axis, which
-// the display sizes use to tighten the measure. It replaced Inter + Instrument
-// Serif: two families now, not three.
 const sans = Instrument_Sans({
   variable: "--font-sans-src",
   subsets: ["latin"],
@@ -21,33 +17,33 @@ const mono = Martian_Mono({
   display: "swap",
 });
 
-const DESCRIPTION =
-  "Dilip Rapaka is a UX & product designer in the UK, designing simple, thoughtful digital experiences for healthcare and everyday complexity. Open to junior UX & product roles.";
+// Boldonse, for everything painted or printed. It is drawn very large on its
+// em, so it is scaled to sit in the same space as the text around it. It has one
+// weight: the range stops the browser faking a bolder one.
+const poster = localFont({
+  src: "./fonts/boldonse.woff2",
+  variable: "--font-poster-src",
+  weight: "100 900",
+  display: "swap",
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "size-adjust", value: "58%" },
+    { prop: "ascent-override", value: "167%" },
+    { prop: "descent-override", value: "43%" },
+    { prop: "line-gap-override", value: "0%" },
+  ],
+});
 
-// The OG and Twitter cards need absolute URLs, so this has to be the real
-// production origin. NEXT_PUBLIC_SITE_URL overrides it (set it in the Vercel
-// project if the site moves to a custom domain); the fallback is the live
-// deployment. It used to be `diliprapaka.vercel.app`, which is not where the
-// site is served, so every link preview pointed at the wrong origin.
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://diliprapaka-portfolio.vercel.app";
+const DESCRIPTION =
+  "A product designer based in the UK who turns hard problems into products people can actually use. Open to junior roles.";
+
+// Link previews need absolute URLs, so this has to be the real address of the site.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://diliprapaka-portfolio.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Dilip Rapaka, Product Designer",
-    template: "%s · Dilip Rapaka",
-  },
+  title: { default: "Dilip Rapaka, Product Designer", template: "%s · Dilip Rapaka" },
   description: DESCRIPTION,
-  keywords: [
-    "Dilip Rapaka",
-    "UX Designer",
-    "Product Designer",
-    "UI/UX",
-    "Healthcare design",
-    "UK",
-    "Portfolio",
-  ],
   authors: [{ name: "Dilip Rapaka" }],
   openGraph: {
     type: "website",
@@ -56,40 +52,15 @@ export const metadata: Metadata = {
     title: "Dilip Rapaka, Product Designer",
     description: DESCRIPTION,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Dilip Rapaka, Product Designer",
-    description: DESCRIPTION,
-  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${sans.variable} ${mono.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        {/* Every load starts at the top of the homepage in the light editorial
-            design — that is the primary design, so nothing is restored from a
-            previous visit (no saved theme, no anchor, no scroll position).
-            Must stay inline and synchronous: dropping the hash here happens
-            before the browser jumps to the anchor, so there is no visible
-            scroll lurch to undo afterwards. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}`,
-          }}
-        />
-      </head>
-      <body>
-        <SparkLayer>{children}</SparkLayer>
-      </body>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${poster.variable}`} suppressHydrationWarning>
+      <body>{children}</body>
     </html>
   );
 }

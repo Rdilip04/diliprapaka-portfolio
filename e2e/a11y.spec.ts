@@ -1,6 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
+import { DAY, NIGHT } from "../components/wall/palette";
 
 const ROUTES = ["/", "/work/nextstep", "/work/quietly", "/work/cursor"] as const;
+
+// The homepage background is light that changes as you scroll. Text on it has
+// to pass on every colour the wall can be, in and out of the sun.
+const wallColours = (theme: "light" | "dark") =>
+  (theme === "dark" ? NIGHT : DAY).flatMap((h) => [h.shade, h.sun]).map((c) => `rgb(${c.join(",")})`);
 
 /** WCAG 2.2 AA target size (2.5.8). AAA / Apple HIG is 44. */
 const MIN_TARGET = 24;
@@ -9,7 +15,7 @@ const MIN_TARGET = 24;
  * Composite through a real canvas: Tailwind emits alpha colours as
  * `oklab(... / .7)`, and parsing that by regex silently yields garbage.
  */
-const probe = () => {
+const probe = (wall: string[]) => {
   const paint = (...layers: string[]): [number, number, number] => {
     const c = document.createElement("canvas");
     c.width = c.height = 1;
@@ -35,7 +41,16 @@ const probe = () => {
       if (b && b !== "rgba(0, 0, 0, 0)" && b !== "transparent") return b;
       n = n.parentElement;
     }
-    return "rgb(255,255,255)";
+    return null;
+  };
+  const opacityOf = (el: Element) => {
+    let o = 1;
+    for (let n: Element | null = el; n; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
+    return o;
+  };
+  const faded = (surface: string, colour: string, opacity: number) => {
+    const [s, c] = [paint(surface), paint(surface, colour)];
+    return c.map((v, i) => v * opacity + s[i] * (1 - opacity)) as [number, number, number];
   };
 
   const lowContrast: { text: string; ratio: number; needs: number }[] = [];
@@ -49,16 +64,18 @@ const probe = () => {
     const ownText = [...el.childNodes].some(
       (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 1,
     );
-    if (ownText && r.height > 0 && parseFloat(cs.opacity) > 0.9) {
+    if (ownText && r.height > 1 && opacityOf(el) > 0.1) {
       const size = parseFloat(cs.fontSize);
       const bold = parseInt(cs.fontWeight, 10) >= 700;
       const large = size >= 24 || (bold && size >= 18.66);
-      const surf = surfaceOf(el);
-      const [hi, lo] = [
-        lum(paint(surf, cs.color)),
-        lum(paint(surf)),
-      ].sort((a, b) => b - a);
-      const ratio = (hi + 0.05) / (lo + 0.05);
+      const painted = surfaceOf(el);
+      const surfaces = painted || !document.querySelector("[data-wall]") ? [painted ?? "rgb(255,255,255)"] : wall;
+      const ratio = Math.min(
+        ...surfaces.map((surf) => {
+          const [hi, lo] = [lum(faded(surf, cs.color, opacityOf(el))), lum(paint(surf))].sort((a, b) => b - a);
+          return (hi + 0.05) / (lo + 0.05);
+        }),
+      );
       const needs = large ? 3 : 4.5;
       if (ratio < needs)
         lowContrast.push({
@@ -98,7 +115,7 @@ const probe = () => {
     h1Count: heads.filter((h) => h === 1).length,
     skips,
     missingAlt: [...document.querySelectorAll("img")].filter(
-      (i) => !i.getAttribute("alt"),
+      (i) => !i.hasAttribute("alt"),
     ).length,
     overflow:
       document.documentElement.scrollWidth -
@@ -115,7 +132,13 @@ const settle = async (page: Page) => {
       await new Promise((r) => setTimeout(r, 80));
     }
     window.scrollTo(0, 0);
-    await new Promise((r) => setTimeout(r, 250));
+    // The scroll back is smooth, the nav recolours its links on the way, and
+    // the About posters are still being pasted, ending on the newest year.
+    const running = (selector: string) => document.querySelector(selector)?.getAnimations({ subtree: true }).some((a) => a.playState === "running");
+    const pasting = () => running("#about") || document.querySelector(".years button:last-child")?.getAttribute("aria-pressed") === "false";
+    const moving = () => window.scrollY > 0 || running("nav") || pasting();
+    do await new Promise((r) => setTimeout(r, 250));
+    while (moving());
   });
 };
 
@@ -124,7 +147,7 @@ test("re-resolves every themed colour when the theme flips", async ({ page }) =>
   await page.getByRole("switch").first().click();
   await page.waitForTimeout(500);
 
-  // In dark mode --color-ink is #e9ecf1 (oklab L ~0.94). Anything still
+  // In dark mode --color-ink is #f3ecdf (oklab L ~0.94). Anything still
   // resolving near L 0.21 is holding the light theme's ink: Chrome does not
   // re-resolve var() for a property mid-transition, so `transition-colors`
   // elements keep the old colour unless the swap suppresses transitions.
@@ -154,20 +177,37 @@ test.describe("Decorative background layers stay out of the way", () => {
     expect(grain.painted, "grain is not painted").toBe(true);
     expect(grain.pointerEvents).toBe("none");
 
-    await page.getByRole("link", { name: /selected work/i }).first().click();
+    await page.getByRole("link", { name: "See my work" }).first().click();
     await expect(page.locator("#work")).toBeInViewport();
   });
-
-  test("the column grid is decorative only", async ({ page }) => {
-    await page.goto("/");
-    const grid = page.locator(".bg-column-grid");
-    await expect(grid).toHaveCount(1);
-
-    // Hidden from assistive tech and carrying no content of its own.
-    await expect(grid.locator("xpath=ancestor-or-self::*[@aria-hidden='true']").first()).toBeAttached();
-    expect((await grid.textContent())?.trim()).toBe("");
-  });
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(`every "How I work" sheet meets WCAG AA in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    if (theme === "dark") await page.getByRole("switch").first().click();
+    for (const word of ["ask", "draw", "build", "test"]) {
+      await page.getByRole("button", { name: `story behind “${word}”` }).click();
+      const { lowContrast, smallTargets } = await page.evaluate(probe, wallColours(theme));
+      expect({ word, lowContrast, smallTargets }).toEqual({ word, lowContrast: [], smallTargets: [] });
+      await page.keyboard.press("Escape");
+    }
+  });
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test(`every "About" poster meets WCAG AA in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    if (theme === "dark") await page.getByRole("switch").first().click();
+    for (const year of ["2023", "2024", "2025", "2026"]) {
+      await page.locator("#about").getByRole("button", { name: new RegExp(`^${year}`) }).click();
+      const { lowContrast, smallTargets } = await page.evaluate(probe, wallColours(theme));
+      expect({ year, lowContrast, smallTargets }).toEqual({ year, lowContrast: [], smallTargets: [] });
+    }
+  });
+}
 
 for (const route of ROUTES) {
   for (const [name, width, height] of [
@@ -194,7 +234,7 @@ for (const route of ROUTES) {
         }
         await settle(page);
 
-        const r = await page.evaluate(probe);
+        const r = await page.evaluate(probe, wallColours(theme));
 
         expect(
           r.lowContrast,
@@ -206,7 +246,7 @@ for (const route of ROUTES) {
         ).toEqual([]);
         expect(r.h1Count, "exactly one h1").toBe(1);
         expect(r.skips, "no skipped heading levels").toBe(0);
-        expect(r.missingAlt, "every image has alt text").toBe(0);
+        expect(r.missingAlt, "every image has alt text, or an empty alt when it is decorative").toBe(0);
         expect(r.overflow, "no horizontal scroll").toBeLessThanOrEqual(0);
       });
     }

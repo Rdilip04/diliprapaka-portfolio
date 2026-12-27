@@ -1,21 +1,27 @@
-import Nav from "@/components/Nav";
-import Hero from "@/components/Hero";
-import CaseStudies from "@/components/CaseStudies";
-import About from "@/components/About";
-import Approach from "@/components/Approach";
-import Footer from "@/components/Footer";
+import { About } from "@/components/about/about";
+import { Contact } from "@/components/contact/contact";
+import { Hero } from "@/components/hero/hero";
+import { Nav } from "@/components/nav/nav";
+import { Practice } from "@/components/practice/practice";
+import { Near } from "@/components/wall/near";
+import { Wall } from "@/components/wall/wall";
+import { Work } from "@/components/work/work";
 
 export default function Home() {
   return (
     <>
+      <Wall />
       <Nav />
-      <main id="main">
-        <Hero />
-        <CaseStudies />
-        <About />
-        <Approach />
-      </main>
-      <Footer />
+      <div className="relative">
+        <div aria-hidden className="plaster absolute inset-0 -z-10" />
+        <main id="main">
+          <Hero />
+          <Work />
+          <Near><Practice /></Near>
+          <Near><About /></Near>
+        </main>
+        <Near><Contact /></Near>
+      </div>
     </>
   );
 }

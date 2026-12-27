@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
+import { Nav } from "@/components/nav/nav";
+import { Contact } from "@/components/contact/contact";
 import { Body, Section } from "@/components/case-study/section";
 import { Figure } from "@/components/case-study/figure";
 import { Reveal } from "@/components/case-study/reveal";
@@ -17,7 +17,14 @@ import { Reveal } from "@/components/case-study/reveal";
 export const metadata: Metadata = {
   title: "Cursor: a designer's first edit, case study",
   description:
-    "A concept for Cursor that gets a solo designer from their own design to a first visual edit. Tested with three designers, who showed the real problem was the wait.",
+    "A concept that lets designers edit a page while Cursor is still building it. Tested with three designers, who showed the real problem was the wait.",
+  openGraph: {
+    type: "article",
+    siteName: "Dilip Rapaka",
+    url: "/work/cursor",
+    title: "Cursor concept by Dilip Rapaka",
+    description: "A concept that lets designers edit a page while Cursor is still building it.",
+  },
 };
 
 const PROTOTYPE_URL = "https://claude.ai/artifact/Ha12K27VmMY7oWtW1TW565";
@@ -1150,7 +1157,7 @@ export default function CursorCaseStudy() {
           </Reveal>
         </Section>
       </main>
-      <Footer />
+      <Contact />
     </>
   );
 }

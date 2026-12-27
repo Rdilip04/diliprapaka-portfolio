@@ -1,8 +1,8 @@
 # Dilip Rapaka — Portfolio
 
-Personal portfolio for a junior UX / Product Designer working in the UK. Light, editorial and typographic, built so the site itself serves as the work sample.
+Personal portfolio for a junior UX / Product Designer working in the UK. Posters on a sunlit wall, built so the site itself serves as the work sample.
 
-Built with Next.js 16 (App Router), React 19, Tailwind CSS v4 and Motion v12.
+Built with Next.js 16 (App Router), React 19, Tailwind CSS v4, Motion v12 and three.js.
 
 ## Getting started
 

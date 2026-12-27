@@ -84,7 +84,8 @@ test.describe("Cursor in Selected work", () => {
     const row = page.locator('#work a[href="/work/cursor"]');
     await expect(row).toHaveCount(1);
     await row.click();
-    await expect(page).toHaveURL(/\/work\/cursor$/);
+    // Test browsers draw the paper without a graphics card, which can hold the page up.
+    await expect(page).toHaveURL(/\/work\/cursor$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Cursor:/);
   });
 });

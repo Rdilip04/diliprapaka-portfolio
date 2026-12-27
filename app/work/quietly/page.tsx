@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Figtree, Outfit } from "next/font/google";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
+import { Nav } from "@/components/nav/nav";
+import { Contact } from "@/components/contact/contact";
 import { Icon, type IconName } from "@/components/quietly/icon";
 import { Film } from "@/components/quietly/film";
 import { Compare } from "@/components/quietly/compare";
@@ -26,6 +26,13 @@ export const metadata: Metadata = {
   title: "Quietly: bedtime phone app case study",
   description:
     "Quietly, an iPhone app concept for putting your phone down at bedtime: the bet, the trade-offs, and the interface craft, with the before and after of every decision.",
+  openGraph: {
+    type: "article",
+    siteName: "Dilip Rapaka",
+    url: "/work/quietly",
+    title: "Quietly by Dilip Rapaka",
+    description: "An iPhone app concept for putting your phone down at bedtime.",
+  },
 };
 
 const FIGMA = "https://www.figma.com/design/1eIw6RUoX8BcFC12ZJ3brS";
@@ -597,7 +604,10 @@ export default function QuietlyCaseStudy() {
           </div>
         </div>
       </main>
-      <Footer />
+      {/* This page is dark in both themes, so its footer is too. */}
+      <div className="dark">
+        <Contact />
+      </div>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
+import { Nav } from "@/components/nav/nav";
+import { Contact } from "@/components/contact/contact";
 import { Body, Eyebrow, Section, SectionTitle } from "@/components/case-study/section";
 import { Figure } from "@/components/case-study/figure";
 import { Reveal } from "@/components/case-study/reveal";
@@ -13,6 +13,13 @@ export const metadata: Metadata = {
   title: "NextStep: rehabilitation app case study",
   description:
     "Designing core screens for a rehabilitation app that helps outpatients stay on track with recovery after discharge. 1st place, BCU Innovation Fest 2025.",
+  openGraph: {
+    type: "article",
+    siteName: "Dilip Rapaka",
+    url: "/work/nextstep",
+    title: "NextStep by Dilip Rapaka",
+    description: "A rehabilitation app that helps outpatients keep up with recovery once they’re home. 1st place, BCU Innovation Fest 2025.",
+  },
 };
 
 const META = [
@@ -410,7 +417,7 @@ export default function NextStepCaseStudy() {
         </Section>
 
         {/* 03 — Research */}
-        <Section surface="paper">
+        <Section id="research" surface="paper">
           <Reveal>
             <Eyebrow>03 · Research</Eyebrow>
             <SectionTitle>Four problems came up again and again</SectionTitle>
@@ -568,7 +575,7 @@ export default function NextStepCaseStudy() {
           </Reveal>
         </Section>
       </main>
-      <Footer />
+      <Contact />
     </>
   );
 }

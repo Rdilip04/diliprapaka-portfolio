@@ -2,8 +2,8 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 21/21 · Playwright 138/138 · production build green
-**Last updated:** 2026-10-24 (the Quietly case study, §8a)
+**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 188/188 · production build green
+**Last updated:** 2026-12-28 (the poster homepage, §0)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
 
@@ -11,6 +11,36 @@ Conventions used below:
 
 > **Locked** — a settled decision. Changing it needs Dilip's agreement, not just a good argument.
 > **Trap** — a non-obvious failure mode that has already cost time once.
+
+---
+
+## 0. The current homepage: posters on a sunlit wall
+
+**Added 2026-12-28. This section wins wherever a later one disagrees.** The homepage, nav, footer, palette and display type were redesigned. Sections 4, 6 and 7 describe the earlier light editorial homepage and are kept as history; the project facts (§1), the rejected directions (§2) and the case-study sections (§8, §8a, §8b) still hold.
+
+| Part | Where | What it is |
+|---|---|---|
+| Wall | `components/wall` | A fixed WebGL wall with window light that changes by section (`data-hour`), and at night in the dark theme. Colours in `palette.ts`. |
+| Hero | `components/hero` | His name painted on the wall. The ID badge (`hero-badge.tsx`) is put away, not deleted. |
+| Selected work | `components/work` | Each project is a ball of paper that unfolds into a poster when you reach it. Clicking opens it early. |
+| How I work | `components/practice` | One painted sentence with pasted scraps; each opens a sheet. |
+| About | `components/about` | "Same me, new poster": one poster a year, from his own photos. |
+| Footer | `components/contact` | Links above a printed landscape, with no band between it and About. |
+| Nav | `components/nav` | A small island, top right. Below 64rem it hides as you read down and returns as you scroll up. |
+
+**Type:** Boldonse ("Gig poster", self-hosted in `app/fonts` with its licence) for display, Instrument Sans for reading.
+
+> **Locked (Dilip, 2026-12-25): the whole theme is the same from top to bottom.** The case studies do not follow it yet; that is the next piece of work.
+
+> **Trap: painted headings blend with the wall.** Nothing between `.painted` and the page may open a stacking context.
+
+> **Trap: lettering inside the paper balls and the sharing pictures is a printed picture.** Changing the font or the poster text means printing `public/work/*.webp` and the `opengraph-image.jpg` files again.
+
+> **Trap: Next's image optimiser caches by address.** Give a replaced picture a new file name.
+
+> **Trap: the dev server can keep serving old CSS** after `globals.css` changes. Stop it, delete `.next/dev`, start again.
+
+Paper textures wait until you are within a screen of them (`lib/use-near.ts`, the `.far` rule in `globals.css`). Browser tests run against a production build on port 3313 in real Chrome, because the wall and the paper need WebGL.
 
 ---
 
