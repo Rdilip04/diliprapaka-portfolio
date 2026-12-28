@@ -3,11 +3,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useScroll } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useAnnouncement } from "@/lib/island";
 import { PROJECTS } from "@/lib/projects";
 import { usePrefersReducedMotion } from "@/lib/use-media";
 import { LightSwitch } from "./light-switch";
+import { Logo } from "./logo";
+import { PointerTag } from "./pointer-tag";
 import { useActiveSection } from "./use-active-section";
 import { useIsland } from "./use-island";
 
@@ -27,17 +29,6 @@ const SHOWN = { opacity: 1, scale: 1, filter: "blur(0px)" };
 
 // Phosphor's check-circle-bold (phosphoricons.com, MIT licence).
 const CHECK = "M176.49,95.51a12,12,0,0,1,0,17l-56,56a12,12,0,0,1-17,0l-24-24a12,12,0,1,1,17-17L112,143l47.51-47.52A12,12,0,0,1,176.49,95.51ZM236,128A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Z";
-
-/** How far down the page you are, drawn as a ring. */
-function Progress() {
-  const { scrollYProgress } = useScroll();
-  return (
-    <svg aria-hidden viewBox="0 0 20 20" className="size-5 -rotate-90 fill-none stroke-[3]">
-      <circle cx="10" cy="10" r="8" className="stroke-ink/25" />
-      <motion.circle cx="10" cy="10" r="8" strokeLinecap="round" className="stroke-cobalt-lite" style={{ pathLength: scrollYProgress }} />
-    </svg>
-  );
-}
 
 export function Nav() {
   const path = usePathname();
@@ -92,19 +83,24 @@ export function Nav() {
           inert={showing !== "links"}
           initial={false}
           animate={showing === "links" ? SHOWN : HIDDEN}
-          transition={{ duration: still ? 0 : 0.22 }}
-          className="flex w-max origin-top-right items-center pl-4 pr-1.5 sm:pl-6"
+          transition={{ duration: still ? 0 : showing === "links" ? 0.22 : 0.15 }}
+          className="flex w-max origin-top-right items-center pr-1.5"
         >
-          <Link href={home ? "#main" : "/"} className="inline-flex min-h-14 items-center text-base font-bold tracking-[0.18em]">
-            DUX
+          {/* The D is the mark below, which stays put while everything else changes. */}
+          <Link
+            href={home ? "#main" : "/"}
+            aria-label="DUX, home"
+            className="flex min-h-14 min-w-13 items-center pl-[2.4rem] pr-2 font-poster text-[2rem] leading-none tracking-[-0.02em] sm:pl-[2.6rem]"
+          >
+            <span className="max-sm:hidden">UX</span>
           </Link>
-          <ul className="ml-2 flex items-center sm:ml-6">
+          <ul className="flex items-center sm:ml-3">
             {LINKS.map(({ label, id }) => (
               <li key={id}>
                 <Link
                   href={home ? `#${id}` : `/#${id}`}
                   aria-current={home && active === id ? "location" : undefined}
-                  className="inline-flex min-h-11 items-center rounded-full px-2.5 text-sm font-medium transition-colors hover:bg-ink/15 aria-[current=location]:bg-ink aria-[current=location]:text-paper sm:px-4"
+                  className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium transition-colors hover:bg-ink/8 aria-[current=location]:bg-ink/14 sm:px-4 lg:text-base"
                 >
                   {label}
                 </Link>
@@ -120,14 +116,14 @@ export function Nav() {
               key={showing}
               initial={HIDDEN}
               animate={SHOWN}
-              exit={HIDDEN}
+              exit={{ ...HIDDEN, transition: { duration: still ? 0 : 0.15 } }}
               transition={{ duration: still ? 0 : 0.22 }}
               className="absolute right-0 top-0 origin-top-right"
             >
               <div ref={small} className="w-max">
                 {showing === "message" ? (
                   <p aria-hidden className="flex min-h-12 items-center gap-2.5 px-5 text-sm font-medium">
-                    <svg viewBox="0 0 256 256" className="size-5 fill-cobalt-lite"><path d={CHECK} /></svg>
+                    <svg viewBox="0 0 256 256" className="size-5 fill-cobalt-ink"><path d={CHECK} /></svg>
                     {message}
                   </p>
                 ) : (
@@ -136,17 +132,23 @@ export function Nav() {
                     aria-expanded={false}
                     aria-label={`Open menu. You are reading ${here}`}
                     onClick={openAndEnter}
-                    className="flex min-h-12 cursor-pointer items-center gap-3 rounded-full pl-5 pr-4 text-sm font-medium"
+                    className="flex min-h-12 cursor-pointer items-center rounded-full pl-11 pr-5 text-sm font-medium sm:pl-12 lg:text-base"
                   >
                     {here}
-                    <Progress />
                   </button>
                 )}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+
+        <Logo
+          className={`pointer-events-none absolute left-4 top-1/2 h-[1.375rem] -translate-y-1/2 transition-opacity duration-150 sm:left-5 ${
+            showing === "message" ? "opacity-0" : ""
+          }`}
+        />
       </motion.nav>
+      <PointerTag />
     </header>
   );
 }

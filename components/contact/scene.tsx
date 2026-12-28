@@ -48,6 +48,7 @@ export function Scene() {
         <button
           type="button"
           aria-label="Spin the big wheel"
+          data-tag="Spin"
           onClick={() => push(200, 4.5)}
           onPointerEnter={(e) => e.pointerType === "mouse" && push(9, 1.2)}
           className="wheel cursor-pointer rounded-full text-ink focus-visible:outline-3 focus-visible:outline-offset-4"

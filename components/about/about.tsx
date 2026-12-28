@@ -25,7 +25,7 @@ export function About() {
         <a
           href={CV}
           download
-          className="mt-9 inline-flex min-h-12 items-center whitespace-nowrap rounded-full bg-ink px-7 text-base font-medium text-paper transition-[background-color,transform] duration-200 hover:bg-cobalt-ink active:scale-[0.97]"
+          className="mt-9 inline-flex min-h-12 items-center whitespace-nowrap rounded-full bg-ink px-7 text-base font-medium text-paper transition-[scale,background-color] duration-150 hover:bg-cobalt-ink active:scale-[0.97]"
         >
           Download my CV
         </a>

@@ -47,6 +47,8 @@ test.describe("Cursor case study — structure and honesty", () => {
   test("says plainly what was not tested and who the testers were", async ({ page }) => {
     const main = page.locator("main");
     await expect(main).toContainText("A concept, not affiliated with Cursor");
+    await expect(main).toContainText("Three testers, all designers");
+    await expect(main).not.toContainText(/Vishwa|Yogesh|\bBen\b/);
     await expect(main).toContainText("They weren’t quite my user.");
     await expect(main).toContainText("I didn’t retest this version.");
     await expect(page.locator("#outcome")).toContainText("This one hasn’t been tested yet.");

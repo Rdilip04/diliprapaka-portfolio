@@ -26,7 +26,7 @@ export const PROJECTS: readonly Project[] = [
     slug: "quietly",
     title: "Quietly",
     description: "An iPhone app concept for putting your phone down at bedtime.",
-    outcome: "Interface craft and a 60-second film",
+    outcome: "It punished late nights, so I redesigned it to take nothing away",
     role: "Solo concept, October 2026, not tested with people yet",
   },
 ];

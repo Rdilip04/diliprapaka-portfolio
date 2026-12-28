@@ -24,6 +24,9 @@
   --color-shell: #14181f;
   --color-shell-fg: #f7f8fa;
 
+  /* Every transition starts fast and settles, on the site's one entrance curve. */
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Type */
   --font-sans: var(--font-sans-src), ui-sans-serif, system-ui, sans-serif;
   /* Same family as body; `.font-display` below narrows it for headlines. */
@@ -345,7 +348,7 @@ body:where(.dark, .dark *)::before {
 }
 .pasted {
   filter: drop-shadow(-2px 3px 2px rgb(var(--cast) / 0.45));
-  transition: scale 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease-out;
+  transition: scale 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease-out;
 }
 .dark .pasted {
   filter: brightness(0.82) drop-shadow(-2px 3px 2px rgb(var(--cast) / 0.7));
@@ -360,8 +363,11 @@ body:where(.dark, .dark *)::before {
     filter: drop-shadow(-14px 20px 14px rgb(var(--cast) / 0.42));
   }
 }
+.poster:active .pasted {
+  scale: 0.99;
+}
 @media (prefers-reduced-motion: reduce) {
-  .poster:hover .pasted {
+  .poster:is(:hover, :active) .pasted {
     scale: none;
   }
 }
@@ -472,7 +478,7 @@ body:where(.dark, .dark *)::before {
    their paper has loaded by the time one opens. */
 .scrap {
   filter: drop-shadow(-3px 5px 3px rgb(var(--cast) / 0.42));
-  transition: rotate 0.4s cubic-bezier(0.22, 1, 0.36, 1), scale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: rotate 0.25s cubic-bezier(0.22, 1, 0.36, 1), scale 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .scrap:active {
   scale: 0.97;
@@ -532,7 +538,7 @@ html:has(.story[open]) {
   height: 100%;
 }
 ::view-transition-group(scrap) {
-  animation-duration: 0.55s;
+  animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (scripting: none) {
@@ -627,7 +633,7 @@ html:has(.story[open]) {
 /* On a phone or tablet the menu would sit on the words, so it leaves as you read
    down and comes back as you scroll up. Tabbing into it brings it back too. */
 .island {
-  transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (width < 64rem) {
   .island[data-away]:not(:has(:focus-visible)) {
@@ -640,10 +646,73 @@ html:has(.story[open]) {
   }
 }
 
-/* The nav island is black in both themes, like the one it is modelled on. */
+/* The nav island is frosted glass, after the iOS material: the page shows
+   through as soft colour, and light catches the rim. The tint is as thin as it
+   can be with the words still at 4.5:1 over pure black or white (tested). */
 .island {
-  --color-ink: #f2f4f8;
-  --color-paper: #0b0d12;
-  background: #0b0d12;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), -4px 8px 18px -8px rgb(11 13 18 / 0.45);
+  background: rgb(247 249 255 / 0.62);
+  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    0 0 0 1px rgb(20 24 31 / 0.07),
+    -4px 10px 24px -10px rgb(37 33 90 / 0.35);
+}
+.dark .island {
+  background: rgb(36 44 82 / 0.74);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 0 0 1px rgb(5 8 20 / 0.35),
+    -4px 10px 24px -10px rgb(5 8 20 / 0.7);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .island {
+    background: var(--color-paper);
+    backdrop-filter: none;
+  }
+}
+
+/* What came of a project, gone over in marker. It is drawn line by line as you
+   reach it; a browser that cannot do that shows it already drawn. */
+.marker {
+  margin-left: -0.28em;
+  padding: 0.12em 0.28em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath fill='%23ffcf2e' d='M3 4 120 2 260 5 398 1 395 14 399 27 270 29 130 26 1 29 5 16Z'/%3E%3C/svg%3E") 0 55% / 100% 88% no-repeat;
+}
+.dark .marker {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath fill='%233a36f0' d='M3 4 120 2 260 5 398 1 395 14 399 27 270 29 130 26 1 29 5 16Z'/%3E%3C/svg%3E");
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .marked {
+      view-timeline: --marked;
+    }
+    .marker {
+      animation: marker linear both;
+      animation-timeline: --marked;
+      animation-range: entry 100% cover 24%;
+    }
+  }
+}
+@keyframes marker {
+  from {
+    background-size: 0 88%;
+  }
+}
+
+/* The pointer, cut out of the posters' paper. It is a real cursor, so it is as
+   quick as the usual one. Not for anyone who has asked for stronger contrast. */
+@media (hover: hover) and (pointer: fine) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  :root:has([data-wall]) {
+    cursor: url("/pointer/arrow.png") 3 3, auto;
+    cursor: image-set(url("/pointer/arrow.png") 1x, url("/pointer/arrow-2x.png") 2x) 3 3, auto;
+  }
+  :root:has([data-wall]) :is(a[href], button, .cursor-pointer) {
+    cursor: url("/pointer/hand.png") 12 3, pointer;
+    cursor: image-set(url("/pointer/hand.png") 1x, url("/pointer/hand-2x.png") 2x) 12 3, pointer;
+  }
+}
+.pointer-tag {
+  clip-path: polygon(0 9%, 38% 0, 100% 6%, 98.5% 52%, 100% 94%, 55% 100%, 1.5% 95%);
 }

@@ -174,7 +174,7 @@ export function Years() {
               stop();
               paste(i);
             }}
-            className="min-h-12 cursor-pointer border-b-[5px] border-transparent px-2 pb-1.5 pt-2 font-poster text-[1.9rem] font-bold leading-none text-ink transition-[color,border-color,scale] duration-200 hover:border-ink/40 active:scale-[0.96] aria-pressed:border-current aria-pressed:text-paint md:text-[2.2rem]"
+            className="min-h-12 cursor-pointer border-b-[5px] border-transparent px-2 pb-1.5 pt-2 font-poster text-[1.9rem] font-bold leading-none text-ink transition-[color,border-color,scale] duration-150 hover:border-ink/40 active:scale-[0.96] aria-pressed:border-current aria-pressed:text-paint md:text-[2.2rem]"
           >
             {year}
             <span className="sr-only">

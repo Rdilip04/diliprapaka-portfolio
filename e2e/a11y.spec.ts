@@ -16,16 +16,20 @@ const MIN_TARGET = 24;
  * `oklab(... / .7)`, and parsing that by regex silently yields garbage.
  */
 const probe = (wall: string[]) => {
-  const paint = (...layers: string[]): [number, number, number] => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 1;
-    const ctx = c.getContext("2d")!;
-    for (const l of layers) {
-      ctx.fillStyle = l;
-      ctx.fillRect(0, 0, 1, 1);
+  const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  const mixed = new Map<string, [number, number, number]>();
+  const paint = (...layers: string[]) => {
+    const key = layers.join("|");
+    let colour = mixed.get(key);
+    if (!colour) {
+      for (const l of layers) {
+        pen.fillStyle = l;
+        pen.fillRect(0, 0, 1, 1);
+      }
+      const px = pen.getImageData(0, 0, 1, 1).data;
+      mixed.set(key, (colour = [px[0], px[1], px[2]]));
     }
-    const px = ctx.getImageData(0, 0, 1, 1).data;
-    return [px[0], px[1], px[2]];
+    return colour;
   };
   const lum = (c: [number, number, number]) => {
     const ch = (v: number) => {
@@ -34,14 +38,23 @@ const probe = (wall: string[]) => {
     };
     return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2]);
   };
-  const surfaceOf = (el: Element) => {
-    let n: Element | null = el;
-    while (n && n !== document.documentElement) {
+  const solid = (colour: string) => paint("#000", colour).join() === paint("#fff", colour).join();
+  /** Everything the text could be sitting on: see-through layers are mixed down to the first solid one, or to the wall. */
+  const surfacesOf = (el: Element) => {
+    const lit = document.querySelector("[data-wall]") !== null;
+    const layers: string[] = [];
+    let under = lit ? wall : ["rgb(255,255,255)"];
+    for (let n: Element | null = el; n && n !== document.documentElement; n = n.parentElement) {
+      // The wall covers the body.
+      if (lit && n === document.body) break;
       const b = getComputedStyle(n).backgroundColor;
-      if (b && b !== "rgba(0, 0, 0, 0)" && b !== "transparent") return b;
-      n = n.parentElement;
+      if (solid(b)) {
+        under = [b];
+        break;
+      }
+      layers.unshift(b);
     }
-    return null;
+    return under.map((base) => `rgb(${paint(base, ...layers).join()})`);
   };
   const opacityOf = (el: Element) => {
     let o = 1;
@@ -68,10 +81,8 @@ const probe = (wall: string[]) => {
       const size = parseFloat(cs.fontSize);
       const bold = parseInt(cs.fontWeight, 10) >= 700;
       const large = size >= 24 || (bold && size >= 18.66);
-      const painted = surfaceOf(el);
-      const surfaces = painted || !document.querySelector("[data-wall]") ? [painted ?? "rgb(255,255,255)"] : wall;
       const ratio = Math.min(
-        ...surfaces.map((surf) => {
+        ...surfacesOf(el).map((surf) => {
           const [hi, lo] = [lum(faded(surf, cs.color, opacityOf(el))), lum(paint(surf))].sort((a, b) => b - a);
           return (hi + 0.05) / (lo + 0.05);
         }),

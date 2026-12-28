@@ -10,7 +10,7 @@ import { usePaper } from "./paper/use-paper";
 
 /**
  * One row of the list: a project screen-printed on a sheet that starts as a ball
- * of paper and unfolds when you reach it, with what it is and what came of it set large beside it. Each
+ * of paper and unfolds when you reach it. Beside it: the name, what it is, and what came of it in marker. Each
  * poster has its own torn edge, wrinkles and wear, named after it in /public/wall.
  * The words beside it stay in the reading font, so the poster is the only thing shouting.
  */
@@ -69,7 +69,7 @@ export function Poster({
   return (
     <li ref={ref} data-paper={state} className={`${near ? "" : "far"} relative [--sheet:100%] sm:[--sheet:80%] lg:[--sheet:48%]`}>
       <Link ref={link} href={`/work/${project.slug}`} className="poster group grid gap-x-[5%] gap-y-7 outline-none lg:grid-cols-[var(--sheet)_1fr] lg:items-center">
-        <div ref={sheet} className="pasted @container relative aspect-[7/6] w-(--sheet) lg:w-full lg:self-start">
+        <div ref={sheet} data-tag="Read case study" className="pasted @container relative aspect-[7/6] w-(--sheet) lg:w-full lg:self-start">
           <div className="torn absolute inset-0 bg-[#f4f3ee]" style={{ maskImage: texture("sheet") }}>
             <div className={`torn absolute inset-0 ${ink}`} style={{ maskImage: texture("ink") }}>
               <div aria-hidden className={`halftone absolute inset-0 ${dots}`} />
@@ -81,15 +81,12 @@ export function Poster({
           </div>
         </div>
         <div>
-          <div className="max-w-[19em] text-pretty text-[clamp(1.625rem,2.75vw,3rem)] leading-[1.16] tracking-[-0.025em] text-ink">
-            <h3 translate="no" className="inline font-bold">{project.title}.</h3> <p className="inline">{project.description}</p>
-          </div>
-          <dl className="mt-7 grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-2 text-base leading-snug text-ink lg:mt-9 lg:text-lg lg:leading-snug">
-            <dt className="text-ink/80">Result</dt>
-            <dd className="max-w-[24em] text-balance text-xl font-semibold leading-snug text-cobalt-ink lg:text-2xl lg:leading-snug">{project.outcome}</dd>
-            <dt className="text-ink/80">Project</dt>
-            <dd className="text-pretty">{project.role}</dd>
-          </dl>
+          <h3 translate="no" className="-ml-[0.04em] text-[clamp(3.5rem,6.4vw,7rem)] font-bold leading-[0.9] tracking-[-0.04em] text-ink [font-stretch:75%]">{project.title}</h3>
+          <p className="mt-4 max-w-[22em] text-pretty text-[clamp(1.375rem,1.95vw,2rem)] leading-[1.24] tracking-[-0.015em] text-ink lg:mt-5">{project.description}</p>
+          <p className="marked mt-7 max-w-[24em] text-balance text-xl font-semibold leading-[1.5] text-ink lg:mt-9 lg:text-2xl lg:leading-[1.5]">
+            <span className="marker">{project.outcome}</span>
+          </p>
+          <p className="mt-3 max-w-[26em] text-pretty text-base leading-snug text-ink/80 lg:text-lg lg:leading-snug">{project.role}</p>
           <span className="mt-7 inline-block text-lg font-semibold leading-tight text-ink underline decoration-cobalt decoration-[3px] underline-offset-[0.4em] transition-[text-decoration-thickness,translate] duration-200 group-hover:decoration-[6px] group-active:translate-y-0.5 lg:mt-9 lg:text-xl">
             Read case study
           </span>
@@ -102,6 +99,7 @@ export function Poster({
           <button
             ref={ball}
             type="button"
+            data-tag="Unfold"
             aria-label={`Unfold ${project.title}`}
             onClick={unfold}
             onPointerMove={follow}

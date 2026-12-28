@@ -2,7 +2,7 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 219/219 · production build green
+**Status:** `tsc` 0 · `eslint` 0 · vitest 12/12 · Playwright 232/232 · production build green
 **Last updated:** 2026-12-28 (the poster homepage, §0; the three case studies, §8, §8a and §8b)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
@@ -22,11 +22,12 @@ Conventions used below:
 |---|---|---|
 | Wall | `components/wall` | A fixed WebGL wall with window light that changes by section (`data-hour`), and at night in the dark theme. Colours in `palette.ts`. |
 | Hero | `components/hero` | His name painted on the wall. The ID badge (`hero-badge.tsx`) is put away, not deleted. |
-| Selected work | `components/work` | Each project is a ball of paper that unfolds into a poster when you reach it. Clicking opens it early. The words beside it stay in the reading font, with no paper and no poster lettering, so only the poster is loud: name and description as one sentence, then Result (cobalt) and Project. |
+| Selected work | `components/work` | Each project is a ball of paper that unfolds into a poster when you reach it. Clicking opens it early. Beside it, in the reading font: the name large and narrow, what the project is, and the result gone over in marker (`.marker` in `globals.css`, drawn by scrolling, no JavaScript). |
 | How I work | `components/practice` | One painted sentence with pasted scraps; each opens a sheet. |
 | About | `components/about` | "Same me, new poster": one poster a year, from his own photos. |
 | Footer | `components/contact` | Links above a printed landscape, with no band between it and About. |
-| Nav | `components/nav` | A small island, top right. Below 64rem it hides as you read down and returns as you scroll up. |
+| Nav | `components/nav` | A small island of frosted glass, top right (`.island` in `globals.css`; a test keeps its words at 4.5:1 whatever is behind it). Below 64rem it hides as you read down and returns as you scroll up. The logo (`logo.tsx`) stays at the left end in every state; its four panes light up as you go down the page. Phones show the D alone, wider screens show DUX. |
+| Pointer | `components/nav/pointer-tag.tsx`, `public/pointer` | A real CSS cursor cut from paper, so it never lags. Anything marked `data-tag="…"` also gets a paper tag saying what a click does. No tag on touch screens or with reduced motion; the normal cursor comes back for stronger contrast. |
 
 **Type:** Boldonse ("Gig poster", self-hosted in `app/fonts` with its licence) for display, Instrument Sans for reading.
 
@@ -55,7 +56,7 @@ A personal portfolio for a **junior UX / Product Designer** targeting **UK** rol
 | **Repository** | `C:\Users\rapak\portfolio` |
 | **Run** | `PORT=3311 npm run dev` → `http://localhost:3311` (port 3000 belongs to another project) |
 | **Owner** | Dilip Rapaka · `dilipuxdesigner04@gmail.com` · `linkedin.com/in/diliprapaka` · +44 7553409884 |
-| **Brand mark** | **DUX** — nav wordmark and favicon |
+| **Brand mark** | **DUX**, where the D is a window with four panes and one light on. Nav (`components/nav/logo.tsx`) and favicon (`app/icon.svg`) are the same drawing |
 
 **Background:** MSc UX Design, Birmingham City University. Previously UI/UX designer at Rapshift (e-commerce, ~1 year). 1st Place, BCU Innovation Fest 2025 (NextStep). Tools: Figma, FigJam, Miro, Framer, Illustrator, Jira, Claude Code, Cursor.
 
@@ -322,6 +323,10 @@ Carries the **Toolkit** chips — now the only place on the site where the tools
 >
 > **Two deliberate exceptions**, both `tilted-card-caption` figcaptions on the homepage: they are hover tooltips, so forcing them visible would float a caption over the portrait permanently. If you add a new `initial`, decide which case it is — a reveal gets the attribute, a hover state does not.
 
+> **Speed (2026-12-28):** The wall light and the paper balls are WebGL, each drawn in a worker (`wall.worker.ts`, `paper.worker.ts`). On the page itself, starting them froze it five times on the way down, for about a second in all. All three posters share one renderer. The pictures in `exposures.tsx` sit on their own layers, because each step of the wipe used to repaint the whole poster. Tried and dropped, as neither measured faster: painting posters invisibly in advance, and masking only the top of the plaster.
+
+> **Press feedback:** Tailwind 4 shrinks with the `scale` property, so a pressed button must list `scale` in its transition, never `transform`, or it jumps. A test checks for it. The default easing for every transition is `--default-transition-timing-function` in `globals.css`.
+
 ### The two imperative reveals
 
 1. `components/ui/draw-rule.tsx` — section hairlines draw in on scroll
@@ -444,6 +449,7 @@ Rebuilt 2026-12-28 on the wall, in the same style as NextStep. Order: the findin
 - **Cut to shorten it:** the tables for words, breaks, tools and edge cases, the tally of posts, and six full screens. The facts that carry a decision stayed.
 - **`QuietlyPoster`** is shared with the homepage.
 - **The copy is Dilip's, section by section** (26 October), from the project's own log. Every number on the page traces to it: 3 of 3 testers misread the wait, 1 of 3 used Design Mode, ease 6 or 7 out of 7 even when the task failed.
+- **Testers are never named** (Dilip, 2026-12-28): say "three testers" or "one tester". A test checks for it.
 
 > **Locked — the honest lines stay.** "A concept, not affiliated with Cursor", "They weren't quite my user.", "I didn't retest this version." and "This one hasn't been tested yet." pre-empt the first interview questions. `e2e/cursor.spec.ts` asserts all four.
 

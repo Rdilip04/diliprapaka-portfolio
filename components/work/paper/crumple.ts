@@ -35,9 +35,9 @@ export function unpack(bytes: ArrayBuffer): Crumple {
 let loading: Promise<Crumple> | undefined;
 
 /** One recording serves all three posters. */
-export function loadCrumple() {
+export function loadCrumple(url: string) {
   loading ??= (async () => {
-    const response = await fetch("/work/crumple.bin");
+    const response = await fetch(url);
     if (!response.ok || !response.body) throw new Error("no crumple recording");
     return unpack(await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   })();
@@ -45,16 +45,27 @@ export function loadCrumple() {
   return loading;
 }
 
-/** Writes the sheet at `at` (0 flat, 1 ball) into the two arrays. */
+/**
+ * Writes the sheet at `at` (0 flat, 1 ball) into the two arrays. The recording
+ * has few frames, so each point follows a curve through them (Catmull-Rom).
+ * Straight lines would jerk at every frame.
+ */
 export function pose({ frames, points }: Crumple, at: number, position: Float32Array, light: Float32Array) {
-  const t = Math.min(Math.max(at, 0), 1) * (frames.length - 1);
-  const i = Math.min(Math.floor(t), frames.length - 2);
-  const [a, b, k] = [frames[i], frames[i + 1], t - i];
+  const last = frames.length - 1;
+  const t = Math.min(Math.max(at, 0), 1) * last;
+  const i = Math.min(Math.floor(t), last - 1);
+  const k = t - i;
+  const [a, b, c, d] = [frames[Math.max(i - 1, 0)], frames[i], frames[i + 1], frames[Math.min(i + 2, last)]];
+  const wa = (-k + 2 * k ** 2 - k ** 3) / 2;
+  const wb = (2 - 5 * k ** 2 + 3 * k ** 3) / 2;
+  const wc = (k + 4 * k ** 2 - 3 * k ** 3) / 2;
+  const wd = (k ** 3 - k ** 2) / 2;
   for (let p = 0; p < points; p++) {
     const from = p * VALUES;
-    const lit = a[from + 3] + (b[from + 3] - a[from + 3]) * k;
+    const lit = b[from + 3] + (c[from + 3] - b[from + 3]) * k;
     for (let v = 0; v < 3; v++) {
-      position[p * 3 + v] = a[from + v] + (b[from + v] - a[from + v]) * k;
+      const n = from + v;
+      position[p * 3 + v] = a[n] * wa + b[n] * wb + c[n] * wc + d[n] * wd;
       light[p * 3 + v] = lit;
     }
   }

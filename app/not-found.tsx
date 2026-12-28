@@ -14,7 +14,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/#work"
-          className="mt-9 inline-flex min-h-12 w-fit items-center rounded-full bg-ink px-7 text-base font-medium text-paper transition-[background-color,transform] duration-200 hover:bg-cobalt-ink active:scale-[0.97]"
+          className="mt-9 inline-flex min-h-12 w-fit items-center rounded-full bg-ink px-7 text-base font-medium text-paper transition-[scale,background-color] duration-150 hover:bg-cobalt-ink active:scale-[0.97]"
         >
           See my work
         </Link>

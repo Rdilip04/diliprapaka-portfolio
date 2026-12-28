@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/lib/use-media";
-import type { PaperScene } from "./paper-scene";
+import { mountPaper, type Paper } from "./paper";
 
 /**
  * flat: the poster itself. ball: crumpled up, waiting. opening: unfolding.
@@ -19,7 +19,7 @@ export function usePaper(
   turn: readonly [number, number, number],
 ) {
   const [state, setState] = useState<PaperState>("flat");
-  const scene = useRef<PaperScene | null>(null);
+  const scene = useRef<Paper | null>(null);
   const still = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -29,9 +29,10 @@ export function usePaper(
 
     const prepare = async () => {
       try {
-        const { mountPaper } = await import("./paper-scene");
+        // The page's own words, pictures and light come first.
+        if (document.readyState !== "complete") await new Promise((loaded) => window.addEventListener("load", loaded, { once: true }));
         if (gone || !canvas.current) return;
-        const mounted = await mountPaper(canvas.current, { print: `/work/${slug}.webp`, turn });
+        const mounted = await mountPaper(canvas.current, { slug, turn });
         const { top, bottom } = el.getBoundingClientRect();
         const seen = top < window.innerHeight && bottom > 0;
         if (gone || seen) return mounted.dispose();
@@ -62,7 +63,11 @@ export function usePaper(
     if (!scene.current || state !== "ball") return;
     setState("opening");
     opened.add(slug);
-    await scene.current.crumple(0, 1.7);
+    try {
+      await scene.current.crumple(0, 1.9);
+    } catch {
+      // The poster itself is the way out of any trouble.
+    }
     setState("flat");
   };
 

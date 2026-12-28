@@ -93,6 +93,23 @@ test.describe("Selected work", () => {
     await expect(page.getByAltText(/NextStep home screen/).locator("..")).toHaveCSS("clip-path", /inset\(0(px)? 0(px)? 0(%|px)?( 0(px)?)?\)/, { timeout: 20_000 });
   });
 
+  test("draws the paper and the wall away from the page, so neither can hold it up", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => page.workers().length).toBe(2);
+    const taken = await page.evaluate(() => {
+      const context = (el: HTMLCanvasElement) => {
+        try {
+          return el.getContext("webgl") ? "on the page" : "none";
+        } catch {
+          return "in a worker";
+        }
+      };
+      return [...document.querySelectorAll<HTMLCanvasElement>("[data-wall] canvas, [data-paper='ball'] canvas")].map(context);
+    });
+    expect(taken.length).toBeGreaterThan(0);
+    expect(new Set(taken)).toEqual(new Set(["in a worker"]));
+  });
+
   test("does not download the paper of a section until you are close to it", async ({ page }) => {
     const asked: string[] = [];
     page.on("request", (r) => asked.push(new URL(r.url()).pathname));
@@ -115,19 +132,35 @@ test.describe("Selected work", () => {
     await expect(page).toHaveURL(/\/work\/cursor$/, { timeout: 15_000 });
   });
 
-  test("lets only the poster shout: the words beside it are calmer, with the result standing out", async ({ page }) => {
+  test("leads with the name, then what it is, then the result in marker", async ({ page }) => {
     await page.goto("/");
-    const results = [/^1st\splace, BCU Innovation Fest\s2025$/, /^All three testers misread the wait, so I redesigned around\sit$/, /^Interface craft and a 60-second\sfilm$/];
+    const results = [/^1st\splace, BCU Innovation Fest\s2025$/, /^All three testers misread the wait, so I redesigned around\sit$/, /^It punished late nights, so I redesigned it to take nothing\saway$/];
     const poster = await page.locator("#work h2").evaluate((el) => getComputedStyle(el).fontFamily);
     for (const [i, result] of results.entries()) {
       const row = page.locator("#work li").nth(i);
-      const look = (part: Locator) => part.evaluate((el) => ({ family: getComputedStyle(el).fontFamily, size: parseFloat(getComputedStyle(el).fontSize) }));
-      const [name, came, rest] = await Promise.all([row.getByRole("heading"), row.getByRole("definition").first(), row.getByRole("definition").last()].map(look));
-      await expect(row.getByRole("definition").first()).toHaveText(result);
+      const look = (part: Locator) => part.evaluate((el) => ({ family: getComputedStyle(el).fontFamily, size: parseFloat(getComputedStyle(el).fontSize), weight: Number(getComputedStyle(el).fontWeight) }));
+      const [name, what, came, rest] = await Promise.all([row.getByRole("heading"), row.locator("h3 + p"), row.locator(".marker"), row.locator(".marked + p")].map(look));
+      await expect(row.locator(".marker")).toHaveText(result);
       expect(name.family).not.toBe(poster);
-      expect(name.size).toBeGreaterThan(came.size);
+      expect(name.size).toBeGreaterThan(what.size * 2);
+      expect(what.size).toBeGreaterThan(came.size);
+      expect(came.weight).toBeGreaterThan(what.weight);
       expect(came.size).toBeGreaterThan(rest.size);
     }
+  });
+
+  test("goes over the result in marker as you reach it, and has it done by reading height", async ({ page }) => {
+    await page.goto("/");
+    const drawn = (at: number) =>
+      page.locator("#work .marker").first().evaluate(async (el, at) => {
+        window.scrollBy({ top: el.getBoundingClientRect().top - window.innerHeight * at, behavior: "instant" });
+        await new Promise((r) => setTimeout(r, 200));
+        return parseFloat(getComputedStyle(el).backgroundSize);
+      }, at);
+    expect(await drawn(0.97)).toBeLessThan(20);
+    expect(await drawn(0.7)).toBe(100);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await drawn(0.97)).toBe(100);
   });
 
   test("shows flat posters when the paper cannot load", async ({ page }) => {
@@ -469,6 +502,106 @@ test.describe("Nav island", () => {
   });
 });
 
+test.describe("The glass menu", () => {
+  for (const theme of ["light", "dark"]) {
+    test(`keeps its words readable whatever passes behind it, in the ${theme} theme`, async ({ page }) => {
+      await page.goto("/");
+      const nav = page.getByRole("navigation", { name: "Primary" });
+      if (theme === "dark") await nav.getByRole("switch").click();
+      const worst = await nav.evaluate((el) => {
+        const read = (colour: string) => {
+          const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+          return (behind: string) => {
+            pen.fillStyle = behind;
+            pen.fillRect(0, 0, 1, 1);
+            pen.fillStyle = colour;
+            pen.fillRect(0, 0, 1, 1);
+            const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+        };
+        const [glass, words] = [read(getComputedStyle(el).backgroundColor), read(getComputedStyle(el).color)("#000")];
+        return Math.min(...["#000", "#fff"].map((behind) => {
+          const [lo, hi] = [glass(behind), words].sort((a, b) => a - b);
+          return (hi + 0.05) / (lo + 0.05);
+        }));
+      });
+      expect(worst).toBeGreaterThanOrEqual(4.5);
+      await expect(nav).toHaveCSS("backdrop-filter", /blur/);
+    });
+  }
+});
+
+test.describe("The logo", () => {
+  const lights = (page: Page) =>
+    page.locator("nav [data-light]").evaluateAll((panes) => panes.filter((pane) => Number(getComputedStyle(pane).opacity) > 0.95).length);
+
+  test("lights its windows one by one on the way down the page", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => lights(page)).toBe(1);
+    await page.evaluate(() => window.scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * 0.5, behavior: "instant" }));
+    await expect.poll(() => lights(page)).toBe(2);
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await expect.poll(() => lights(page)).toBe(4);
+  });
+
+  for (const width of [320, 390, 768, 1440]) {
+    test(`stays at the left end of the menu, open or small, and never touches the words, at ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+      const nav = page.getByRole("navigation", { name: "Primary" });
+      const gaps = async (words: Locator) => {
+        const [box, mark, first] = await Promise.all([nav, nav.locator("svg:has([data-light])"), words].map(async (part) => (await part.boundingBox())!));
+        return { edge: Math.round(mark.x - box.x), words: first.x - mark.x - mark.width };
+      };
+      const links = nav.getByRole("link");
+      await expect(links.first()).toHaveAccessibleName("DUX, home");
+      for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const open = await gaps(links.nth(1));
+      expect(open.words).toBeGreaterThan(8);
+      await page.evaluate(() => window.scrollTo(0, 1200));
+      await page.evaluate(() => window.scrollTo(0, 1100));
+      await expect(nav).toHaveAttribute("data-island", "here");
+      await page.waitForTimeout(700);
+      expect((await gaps(nav.getByRole("button"))).edge).toBe(open.edge);
+    });
+  }
+});
+
+test.describe("The pointer", () => {
+  const tag = (page: Page) => page.locator("[data-pointer-tag] p");
+
+  test("is cut from paper, with a hand over anything you can click", async ({ page }) => {
+    await page.goto("/");
+    const cursor = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).cursor);
+    expect(await cursor("h1")).toMatch(/arrow.*auto$/);
+    expect(await cursor("nav a")).toMatch(/hand.*pointer$/);
+    for (const file of ["arrow", "arrow-2x", "hand", "hand-2x"]) expect((await page.request.get(`/pointer/${file}.png`)).ok()).toBe(true);
+  });
+
+  test("carries a tag that says what a click will do, and drops it when there is nothing to say", async ({ page }) => {
+    await page.goto("/");
+    const scrap = page.locator("#approach .scrap").first();
+    await scrap.scrollIntoViewIfNeeded();
+    await scrap.hover();
+    await expect(tag(page)).toHaveText("Open");
+    const near = async () => {
+      const [on, words] = [(await scrap.boundingBox())!, (await tag(page).boundingBox())!];
+      return Math.hypot(words.x - on.x - on.width / 2, words.y - on.y - on.height / 2);
+    };
+    await expect.poll(near).toBeLessThan(60);
+    await page.mouse.move(4, 4);
+    await expect(tag(page)).toHaveCount(0);
+  });
+
+  test("has no tag when motion is reduced", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.locator("#approach .scrap").first().hover();
+    await expect(page.locator("[data-pointer-tag]")).toHaveCount(0);
+  });
+});
+
 test.describe("Nav island on a touch screen", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
@@ -645,6 +778,17 @@ test.describe("Sharing the link", () => {
       expect(pathname).toMatch(path === "/" ? /^\/opengraph-image/ : new RegExp(`^${path}/opengraph-image`));
       expect((await request.get(pathname)).headers()["content-type"]).toBe("image/jpeg");
     });
+  }
+});
+
+test("buttons ease into the press instead of jumping", async ({ page }) => {
+  for (const route of ["/", "/work/quietly", "/work/cursor", "/no-such-page"]) {
+    await page.goto(route);
+    const jumps = await page.locator('[class*="active:scale"]').evaluateAll((all) =>
+      all.filter((el) => !/\bscale\b/.test(getComputedStyle(el).transitionProperty)).map((el) => el.textContent),
+    );
+    expect(await page.locator('[class*="active:scale"]').count(), route).toBeGreaterThan(0);
+    expect(jumps, route).toEqual([]);
   }
 });
 

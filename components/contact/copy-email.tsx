@@ -25,7 +25,7 @@ export function CopyEmail() {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex min-h-12 items-center rounded-full bg-ink px-7 text-base font-medium text-paper transition-[background-color,transform] duration-200 hover:bg-cobalt-ink active:scale-[0.97]"
+      className="inline-flex min-h-12 min-w-36 items-center justify-center rounded-full bg-ink px-7 text-base font-medium text-paper transition-[scale,background-color] duration-150 hover:bg-cobalt-ink active:scale-[0.97]"
     >
       <span aria-live="polite">{LABEL[status]}</span>
     </button>

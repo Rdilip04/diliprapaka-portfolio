@@ -16,10 +16,10 @@ export function LightSwitch() {
     >
       <span
         aria-hidden
-        className="relative block h-7 w-[1.15rem] rounded-[5px] border border-ink/25 bg-linear-to-b from-ink/12 to-ink/5 p-[2px] group-hover:border-ink/50"
+        className="relative block h-7 w-[1.15rem] rounded-[5px] border border-ink/45 bg-linear-to-b from-ink/12 to-ink/5 p-[2px] group-hover:border-ink/70"
       >
         <span
-          className={`block h-3 w-full rounded-[3px] bg-ink shadow-sm transition-transform duration-150 ease-out motion-reduce:transition-none ${
+          className={`block h-3 w-full rounded-[3px] bg-ink shadow-sm transition-transform duration-150 motion-reduce:transition-none ${
             dark ? "translate-y-[0.625rem]" : ""
           }`}
         />

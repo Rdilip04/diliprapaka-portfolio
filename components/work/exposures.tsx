@@ -27,11 +27,12 @@ function Frame({
 
   return (
     <>
-      <motion.div className="absolute inset-0" style={index === 0 ? undefined : { clipPath }}>
-        <Image src={exposure.src} alt={index === last ? exposure.alt : ""} fill sizes={sizes} className={className} />
+      {/* Each picture is on a layer of its own. Otherwise each step repaints the whole poster: tears, creases, shadow and all. */}
+      <motion.div className="absolute inset-0 will-change-transform" style={index === 0 ? undefined : { clipPath }}>
+        <Image src={exposure.src} alt={index === last ? exposure.alt : ""} fill sizes={sizes} className={`${className} will-change-transform`} />
       </motion.div>
       {wipe && index > 0 && (
-        <motion.div aria-hidden style={{ top: edge, opacity: edgeOpacity }} className="absolute inset-x-0 h-0.5 bg-[#2f2be6]" />
+        <motion.div aria-hidden style={{ top: edge, opacity: edgeOpacity }} className="absolute inset-x-0 h-0.5 bg-[#2f2be6] will-change-transform" />
       )}
     </>
   );

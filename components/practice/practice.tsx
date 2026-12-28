@@ -19,12 +19,13 @@ function Scrap({ step, onOpen, className, children }: { step: Step; onOpen: (scr
     <motion.button
       type="button"
       data-reveal
+      data-tag="Open"
       aria-haspopup="dialog"
       onClick={(e) => onOpen(e.currentTarget)}
       initial={{ opacity: 0, scale: 1.5 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: 0.6 }}
-      transition={still ? { duration: 0 } : { duration: 0.45, delay: 0.15 + order * 0.14, ease: [0.22, 1, 0.36, 1] }}
+      transition={still ? { duration: 0 } : { duration: 0.45, delay: 0.1 + order * 0.08, ease: [0.22, 1, 0.36, 1] }}
       className={`scrap relative mx-[0.04em] inline-block h-[1.06em] cursor-pointer align-[-0.2em] ${className}`}
     >
       <span className="torn absolute inset-0 bg-[#f4f3ee]" style={edge("sheet")}>

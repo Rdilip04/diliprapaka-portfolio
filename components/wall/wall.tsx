@@ -9,17 +9,20 @@ import { mountWallLight } from "./wall-light";
  * plain wall colour underneath is the page background and nothing else changes.
  */
 export function Wall() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const host = useRef<HTMLDivElement>(null);
   const still = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (!canvasRef.current) return;
-    return mountWallLight(canvasRef.current, still) ?? undefined;
+    // A frame later, so a visitor who wants less motion does not start it twice.
+    let stop: (() => void) | undefined;
+    const start = requestAnimationFrame(() => {
+      if (host.current) stop = mountWallLight(host.current, still);
+    });
+    return () => {
+      cancelAnimationFrame(start);
+      stop?.();
+    };
   }, [still]);
 
-  return (
-    <div aria-hidden className="fixed inset-0 -z-10 bg-wall">
-      <canvas ref={canvasRef} data-wall className="block h-full w-full" />
-    </div>
-  );
+  return <div ref={host} aria-hidden data-wall className="fixed inset-0 -z-10 bg-wall" />;
 }
