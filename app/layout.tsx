@@ -51,6 +51,8 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image" },
+  // Google Search Console checks for this again from time to time, so it has to stay.
+  verification: { google: "-0ibKpr6zIEzglh0H23KwRGCMkpa1D3Ix1Oo74enxGA" },
 };
 
 export default function RootLayout({

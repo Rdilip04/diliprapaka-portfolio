@@ -792,6 +792,11 @@ test("tells search engines about every page, and only pages that open", async ({
   expect(listed.map(({ pathname }) => pathname).sort()).toEqual(["/", ...new Set(studies)].sort());
 });
 
+test("proves to Google that the site is his", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute("content", "-0ibKpr6zIEzglh0H23KwRGCMkpa1D3Ix1Oo74enxGA");
+});
+
 test("buttons ease into the press instead of jumping", async ({ page }) => {
   for (const route of ["/", "/work/quietly", "/work/cursor", "/no-such-page"]) {
     await page.goto(route);
