@@ -23,7 +23,12 @@ const MOVING_MS = 1000 / 60;
 /** How long the light takes to catch up with the page. */
 const CATCH_UP_MS = 220;
 
-function compile(gl: WebGLRenderingContext) {
+/**
+ * Asking for the result holds up the graphics card, and with it the whole page,
+ * until the shaders are built. So wait to be told they are done, then ask.
+ */
+async function compile(gl: WebGLRenderingContext) {
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
     const shader = gl.createShader(type);
@@ -33,11 +38,14 @@ function compile(gl: WebGLRenderingContext) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
+  while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    await new Promise((later) => setTimeout(later, 16));
+  }
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
 /** Starts the light. Returns what to call when the page moves, or null without WebGL. */
-function light({ canvas, still, aim }: Start) {
+async function light({ canvas, still, aim }: Start) {
   const gl = canvas.getContext("webgl", {
     antialias: false,
     alpha: false,
@@ -45,7 +53,7 @@ function light({ canvas, still, aim }: Start) {
     // plain wall behind the canvas is the better page there.
     failIfMajorPerformanceCaveat: true,
   });
-  const program = gl && compile(gl);
+  const program = gl && (await compile(gl));
   if (!gl || !program) return null;
 
   gl.useProgram(program);
@@ -102,8 +110,15 @@ function light({ canvas, still, aim }: Start) {
 }
 
 let follow: ((to: Aim) => void) | null = null;
-addEventListener("message", ({ data }: MessageEvent<Start | Aim>) => {
-  if (!("canvas" in data)) return follow?.(data);
-  follow = light(data);
-  if (follow) postMessage("lit");
+let latest: Aim | undefined;
+addEventListener("message", async ({ data }: MessageEvent<Start | Aim>) => {
+  if (!("canvas" in data)) {
+    latest = data;
+    return follow?.(data);
+  }
+  follow = await light(data);
+  if (!follow) return;
+  // The page may have moved while the light was getting ready.
+  if (latest) follow(latest);
+  postMessage("lit");
 });
