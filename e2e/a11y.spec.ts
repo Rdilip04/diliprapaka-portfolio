@@ -1,7 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import { DAY, NIGHT } from "../components/wall/palette";
+import { breakPage, breakSite } from "./break";
 
-const ROUTES = ["/", "/work/nextstep", "/work/quietly", "/work/cursor"] as const;
+const ROUTES = ["/", "/work/nextstep", "/work/quietly", "/work/cursor", "/no-such-page"] as const;
 
 // The homepage background is light that changes as you scroll. Text on it has
 // to pass on every colour the wall can be, in and out of the sun.
@@ -217,6 +218,22 @@ for (const theme of ["light", "dark"] as const) {
       const { lowContrast, smallTargets } = await page.evaluate(probe, wallColours(theme));
       expect({ year, lowContrast, smallTargets }).toEqual({ year, lowContrast: [], smallTargets: [] });
     }
+  });
+}
+
+for (const [what, crash, theme] of [
+  ["a page breaks", breakPage, "light"],
+  ["a page breaks", breakPage, "dark"],
+  ["the site cannot start", breakSite, "light"],
+] as const) {
+  test(`what you see when ${what} meets WCAG AA in ${theme}`, async ({ page }) => {
+    await crash(page);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    if (theme === "dark") await page.getByRole("switch").click();
+    await settle(page);
+    const { lowContrast, smallTargets, h1Count, missingAlt } = await page.evaluate(probe, wallColours(theme));
+    expect({ lowContrast, smallTargets, h1Count, missingAlt }).toEqual({ lowContrast: [], smallTargets: [], h1Count: 1, missingAlt: 0 });
   });
 }
 

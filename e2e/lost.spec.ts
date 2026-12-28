@@ -1,0 +1,130 @@
+import { expect, test, type Page } from "@playwright/test";
+import { breakPage, breakSite } from "./break";
+
+const SCREENS = [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+];
+
+const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+test.describe("A page that does not exist", () => {
+  test("says so, with a title of its own and every way back", async ({ page }) => {
+    const response = await page.goto("/nowhere");
+    expect(response?.status()).toBe(404);
+    await expect(page).toHaveTitle(/^Page not found/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing hangs here.");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: "Go to the homepage" })).toHaveAttribute("href", "/");
+    for (const slug of ["nextstep", "cursor", "quietly"]) await expect(main.locator(`a[href="/work/${slug}"]`)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy email" })).toBeVisible();
+  });
+
+  for (const size of SCREENS) {
+    test(`keeps its words clear of the torn corners at ${size.width} wide`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto("/nowhere");
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+      const covered = await page.evaluate(async () => {
+        const gone = document.querySelector(".gone")!;
+        const frame = gone.getBoundingClientRect();
+        const image = new Image();
+        image.src = getComputedStyle(gone.querySelector(".gone-sheet")!).maskImage.slice(5, -2);
+        await image.decode();
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const pen = canvas.getContext("2d")!;
+        pen.drawImage(image, 0, 0);
+        return ["h1", "h1 ~ p", "h1 ~ a"].filter((selector) => {
+          const words = document.createRange();
+          words.selectNodeContents(document.querySelector(`main ${selector}`)!);
+          return [...words.getClientRects()].some((r) => {
+            const x = ((r.left - frame.left) / frame.width) * image.width;
+            const y = ((r.top - frame.top) / frame.height) * image.height;
+            const { data } = pen.getImageData(x, y, (r.width / frame.width) * image.width, (r.height / frame.height) * image.height);
+            return data.some((value, i) => i % 4 === 3 && value > 40);
+          });
+        });
+      });
+      expect(covered).toEqual([]);
+    });
+  }
+
+  test("lifts a torn corner under the pointer, unless less motion is asked for", async ({ page }) => {
+    const lift = async () => {
+      await page.goto("/nowhere");
+      const { x, y } = (await page.locator(".gone").boundingBox())!;
+      await page.mouse.move(x + 30, y + 30);
+      return page.locator(".gone-corner").first().evaluate((el) => getComputedStyle(el).rotate);
+    };
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await lift()).toBe("none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await lift();
+    await expect(page.locator(".gone-corner").first()).toHaveCSS("rotate", "1.6deg");
+  });
+});
+
+test.describe("A page that breaks", () => {
+  test("offers another try, the homepage and an email address", async ({ page }) => {
+    await breakPage(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This one got crumpled.");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: "Go to the homepage" })).toHaveAttribute("href", "/");
+    await expect(main.getByRole("link", { name: "dilipuxdesigner04@gmail.com" })).toHaveAttribute("href", "mailto:dilipuxdesigner04@gmail.com");
+  });
+
+  test("opens after Try again, once the fault has passed", async ({ page }) => {
+    await breakPage(page);
+    await page.goto("/");
+    const again = page.getByRole("button", { name: "Try again" });
+    await again.click();
+    await expect(again).toBeEnabled();
+    await page.evaluate(() => Object.assign(window, { mended: true }));
+    await again.click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Dilip Rapaka/);
+  });
+
+  test("squashes the paper ball while Try again is held", async ({ page }) => {
+    await breakPage(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Try again" }).hover();
+    await page.mouse.down();
+    await expect(page.locator(".crumpled-ball")).toHaveCSS("scale", "1.05 0.93");
+  });
+
+  for (const size of SCREENS) {
+    test(`fits a screen ${size.width} wide`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await breakPage(page);
+      await page.goto("/");
+      await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
+test.describe("A site that cannot start", () => {
+  for (const size of SCREENS) {
+    test(`still shows its poster and a way through at ${size.width} wide`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await breakSite(page);
+      await page.goto("/");
+      const title = page.getByRole("heading", { level: 1 });
+      await expect(title).toHaveText(/^The wall\s*came down\.$/);
+      expect(await title.evaluate((el) => el.checkVisibility({ opacityProperty: true }))).toBe(true);
+      await expect(page).toHaveTitle(/^Something went wrong/);
+      await expect(page.getByRole("link", { name: "dilipuxdesigner04@gmail.com" })).toBeVisible();
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("loads the page again on Try again", async ({ page }) => {
+    await breakSite(page);
+    await page.goto("/");
+    const reloaded = page.waitForEvent("load");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await reloaded;
+  });
+});

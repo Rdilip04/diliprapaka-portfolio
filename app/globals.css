@@ -444,6 +444,99 @@ body:where(.dark, .dark *)::before {
   opacity: 0;
 }
 
+/* The 404 page: a poster has been ripped off the wall. Each corner that stayed is
+   the whole poster cut down to its own quarter, so the print lines up across them. */
+.gone {
+  --sheet: url("/wall/gone-tall-sheet.webp");
+  --ink: url("/wall/gone-tall-ink.webp");
+  --patch: url("/wall/how/tall1-sheet.webp");
+  --worn: url("/wall/how/tall-worn.webp");
+  --creases: url("/wall/how/tall-creases.webp");
+}
+@media (width >= 40rem) {
+  .gone {
+    --sheet: url("/wall/gone-wide-sheet.webp");
+    --ink: url("/wall/gone-wide-ink.webp");
+    --patch: url("/wall/how/wide1-sheet.webp");
+    --worn: url("/wall/how/wide-a-worn.webp");
+    --creases: url("/wall/how/wide-a-creases.webp");
+  }
+}
+.gone-patch {
+  background: rgb(255 255 255 / 0.2);
+  mask: var(--patch) 0 0 / 100% 100%;
+}
+.dark .gone-patch {
+  background: rgb(255 255 255 / 0.05);
+}
+.gone-sheet {
+  mask-image: var(--sheet);
+}
+.gone-ink {
+  mask-image: var(--ink);
+}
+.gone-worn {
+  background-image: var(--worn);
+}
+.gone-creases {
+  background-image: var(--creases);
+}
+/* Roomier than each scrap, and never touching the next one. */
+.gone-left-top {
+  clip-path: inset(0 40% 68% 0);
+}
+.gone-right-top {
+  clip-path: inset(0 0 66% 64%);
+}
+.gone-left-bottom {
+  clip-path: inset(74% 72% 0 0);
+}
+.gone-right-bottom {
+  clip-path: inset(38% 0 0 32%);
+}
+.gone-corner {
+  filter: drop-shadow(-1px 2px 1px rgb(var(--cast) / 0.45));
+  transform-origin: var(--corner);
+  transition: rotate 0.3s cubic-bezier(0.22, 1, 0.36, 1), scale 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease-out;
+}
+.dark .gone-corner {
+  filter: brightness(0.82) drop-shadow(-1px 2px 1px rgb(var(--cast) / 0.7));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gone-corner:hover {
+    scale: 1.035;
+    rotate: 1.6deg;
+    filter: drop-shadow(-12px 18px 10px rgb(var(--cast) / 0.42));
+  }
+  .dark .gone-corner:hover {
+    filter: brightness(0.9) drop-shadow(-12px 18px 10px rgb(var(--cast) / 0.7));
+  }
+}
+
+/* The error page: a ball of paper that gives a little when you press Try again. */
+@keyframes ball-lands {
+  from {
+    opacity: 0;
+    transform: translate(6%, -14%) rotate(16deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.crumpled-ball {
+  transform-origin: 55% 70%;
+  transition: scale 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: ball-lands 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crumpled:has(button:active) .crumpled-ball {
+    scale: 1.05 0.93;
+  }
+}
+.dark .crumpled-ball {
+  filter: brightness(0.86);
+}
+
 /* While a poster is a ball of paper, the 3D sheet stands in for it. The poster
    comes back underneath the moment the sheet is flat, then the sheet fades. */
 .paper {

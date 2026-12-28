@@ -755,11 +755,6 @@ test.describe("Finding your way", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("dilipuxdesigner04@gmail.com");
   });
 
-  test("points a lost visitor back to the work", async ({ page }) => {
-    const response = await page.goto("/nowhere");
-    expect(response?.status()).toBe(404);
-    await expect(page.getByRole("link", { name: "See my work" })).toHaveAttribute("href", "/#work");
-  });
 });
 
 test.describe("Sharing the link", () => {
