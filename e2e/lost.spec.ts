@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { breakPage, breakSite } from "./break";
+import { breakPage, breakSite, loseFiles } from "./break";
 
 const SCREENS = [
   { width: 320, height: 640 },
@@ -155,5 +155,63 @@ test.describe("Short addresses", () => {
     for (const slug of ["nextstep", "cursor", "quietly"]) {
       expect(new URL((await request.get(`/work/${slug}`)).url()).pathname).toBe(`/work/${slug}`);
     }
+  });
+});
+
+test.describe("A visit while the site is being updated", () => {
+  const SCRIPTS = /_next\/static\/chunks\/.*\.js/;
+  const crumpled = (page: Page) => page.getByRole("heading", { name: "This one got crumpled." });
+  /** A file the page cannot start without. */
+  const vital = async (page: Page, path: string) => {
+    const html = await (await page.request.get(path)).text();
+    return `**${html.match(/<script src="(\/_next\/static\/chunks\/[^"]+\.js)"/)![1]}`;
+  };
+
+  test("loads the page again by itself, and then it works", async ({ page }) => {
+    const files = await loseFiles(page, await vital(page, "/work/cursor"));
+    page.once("domcontentloaded", files.back);
+    await page.goto("/work/cursor");
+    await expect.poll(files.loads).toBe(2);
+    await page.getByRole("button", { name: /^Enlarge: / }).first().press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+
+  test("tries only once, so a file that never comes back cannot trap anyone", async ({ page }) => {
+    const files = await loseFiles(page, await vital(page, "/work/cursor"));
+    await page.goto("/work/cursor");
+    await expect.poll(files.loads).toBe(2);
+    await page.waitForTimeout(1500);
+    expect(files.loads()).toBe(2);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cursor");
+  });
+
+  test("keeps the page on screen when the connection has dropped", async ({ page }) => {
+    const files = await loseFiles(page, await vital(page, "/work/cursor"));
+    await page.route("**/work/cursor", (route) => (route.request().method() === "HEAD" ? route.abort() : route.fallback()));
+    await page.goto("/work/cursor");
+    await page.waitForTimeout(1500);
+    expect(files.loads()).toBe(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cursor");
+  });
+
+  test("leaves you alone while you read, and opens the next page fresh instead of crumpled", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const files = await loseFiles(page, SCRIPTS);
+    let missed = 0;
+    page.on("response", (response) => (missed += Number(response.status() === 404)));
+    const poster = page.locator('#work a[href="/work/cursor"]').first();
+    await poster.scrollIntoViewIfNeeded();
+    await expect.poll(() => missed).toBeGreaterThan(0);
+    await page.waitForTimeout(800);
+    expect(files.loads()).toBe(0);
+
+    page.once("domcontentloaded", files.back);
+    page.on("request", (request) => request.method() === "HEAD" && files.back());
+    await poster.press("Enter");
+    await expect(page).toHaveURL(/\/work\/cursor$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cursor");
+    await expect(crumpled(page)).toHaveCount(0);
+    expect(files.loads()).toBe(1);
   });
 });

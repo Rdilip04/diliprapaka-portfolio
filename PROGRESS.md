@@ -2,7 +2,7 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 16/16 · Playwright 283/283 · production build green
+**Status:** `tsc` 0 · `eslint` 0 · vitest 16/16 · Playwright 287/287 · production build green
 **Last updated:** 2026-12-28 (the poster homepage, §0; the three case studies, §8, §8a and §8b)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
@@ -324,6 +324,8 @@ Carries the **Toolkit** chips — now the only place on the site where the tools
 > **Two deliberate exceptions**, both `tilted-card-caption` figcaptions on the homepage: they are hover tooltips, so forcing them visible would float a caption over the portrait permanently. If you add a new `initial`, decide which case it is — a reveal gets the attribute, a hover state does not.
 
 > **When something goes wrong (2026-12-28):** Three pages. `app/not-found.tsx` is a poster ripped off the wall (`components/lost/torn-off.tsx`; the torn masks are `public/wall/gone-*.webp`). `app/error.tsx` is a crumpled ball with Try again, for one page breaking. `app/global-error.tsx` is the last resort and brings its own styles; the site's CSS may still be loaded beside it, so its class names must stay unique (`.paper` hid it once). `e2e/break.ts` breaks the site on purpose, to test the last two.
+>
+> **Trap: files vanish while a new version goes live.** For a few seconds a page can ask for a file that was just replaced. Most of the time the page then looks fine but nothing on it responds; sometimes it shows the crumpled page. `lib/fresh-start.ts` loads the page again by itself, at most once a minute, and only if the server answers. It runs as an inline script in `app/layout.tsx`, because the rest of the site may be what is missing. It never reloads a page that already works.
 >
 > **Short addresses (2026-12-28):** `/cv` and `/resume` open the CV; `/work`, `/about` and `/contact` go to that part of the homepage. They are temporary redirects in `next.config.ts`, and the CV path comes from `lib/contact.ts`.
 >

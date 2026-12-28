@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Martian_Mono } from "next/font/google";
 import localFont from "next/font/local";
+import { FRESH_START } from "@/lib/fresh-start";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -60,7 +61,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} ${poster.variable}`} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: FRESH_START }} />
+        {children}
+      </body>
     </html>
   );
 }

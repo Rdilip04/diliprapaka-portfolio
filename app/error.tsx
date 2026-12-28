@@ -1,10 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import { Nav } from "@/components/nav/nav";
 import { Wall } from "@/components/wall/wall";
 import { EMAIL } from "@/lib/contact";
+import { loadAgain } from "@/lib/fresh-start";
 
 const link =
   "inline-flex min-h-11 items-center underline decoration-ink/40 decoration-2 underline-offset-[0.25em] transition-[text-decoration-color,translate] duration-150 hover:decoration-ink active:translate-y-0.5";
@@ -12,11 +13,16 @@ const link =
 /** Shown in place of any page that breaks. */
 export default function PageError({ unstable_retry }: { unstable_retry: () => void }) {
   const [trying, start] = useTransition();
+  // Nothing is broken if a file is only missing because the site was updated.
+  const [reloading, setReloading] = useState(() => typeof window !== "undefined" && Boolean(window.fileMissing));
+  useEffect(() => {
+    if (reloading) loadAgain().then(setReloading);
+  }, [reloading]);
   return (
     <>
       <Wall />
       <Nav />
-      <main id="main" className="crumpled gutter grid min-h-svh content-center items-center gap-x-12 gap-y-4 overflow-x-clip pb-12 pt-20 text-ink lg:grid-cols-[7fr_5fr]">
+      {!reloading && <main id="main" className="crumpled gutter grid min-h-svh content-center items-center gap-x-12 gap-y-4 overflow-x-clip pb-12 pt-20 text-ink lg:grid-cols-[7fr_5fr]">
         <Image
           src="/wall/how/ball-poster.webp"
           alt=""
@@ -48,7 +54,7 @@ export default function PageError({ unstable_retry }: { unstable_retry: () => vo
             <a href={`mailto:${EMAIL}`} className={link}>{EMAIL}</a>
           </div>
         </div>
-      </main>
+      </main>}
     </>
   );
 }

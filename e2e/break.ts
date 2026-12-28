@@ -19,3 +19,11 @@ export const breakSite = (page: Page) =>
       throw new Error("Broken on purpose");
     };
   });
+
+/** What a visitor meets while the site is being updated: `file` is gone until `back()`. Counts how often the page loads. */
+export async function loseFiles(page: Page, file: string | RegExp) {
+  const state = { gone: true, loads: 0 };
+  await page.route(file, (route) => (state.gone ? route.fulfill({ status: 404, body: "" }) : route.fallback()));
+  page.on("domcontentloaded", () => state.loads++);
+  return { loads: () => state.loads, back: () => (state.gone = false) };
+}
