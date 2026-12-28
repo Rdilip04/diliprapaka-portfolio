@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Enlarge } from "./enlarge";
 import { Moons } from "./quietly-moons";
 import { Sheet } from "./sheet";
 import { Finding, Lead, Prose } from "./words";
@@ -58,7 +59,9 @@ export function QuietlyPrice() {
       <div className="grid max-w-[34rem] grid-cols-2 gap-x-6 lg:gap-x-8">
         {PRICES.map(({ src, alt, caption, place }) => (
           <figure key={src} className={place}>
-            <Image src={src} alt={alt} width={780} height={1688} sizes="(min-width: 1024px) 19vw, 44vw" className="hung h-auto w-full rounded-[13%/6%]" />
+            <Enlarge src={src} alt={alt} width={780} height={1688} corners="rounded-[13%/6%]" className="hung w-full">
+              <Image src={src} alt={alt} width={780} height={1688} sizes="(min-width: 1024px) 19vw, 44vw" className="h-auto w-full" />
+            </Enlarge>
             <figcaption className="mt-5 text-pretty text-base leading-snug text-ink lg:text-lg lg:leading-snug">{caption}</figcaption>
           </figure>
         ))}

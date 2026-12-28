@@ -1,6 +1,12 @@
 const NAME = "scrap";
 let latest: ViewTransition | null = null;
 
+/** Holds the scrollbar's place while the page behind a dialog is locked, if it has one. */
+export function holdScrollbar() {
+  const page = document.documentElement;
+  page.style.scrollbarGutter = window.innerWidth > page.clientWidth ? "stable" : "";
+}
+
 /** Grows one element into another while `change` swaps them, where the browser can. */
 export async function morph(from: HTMLElement, to: HTMLElement, change: () => void, still: boolean) {
   if (still || !document.startViewTransition) return change();

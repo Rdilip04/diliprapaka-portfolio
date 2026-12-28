@@ -593,6 +593,10 @@ body:where(.dark, .dark *)::before {
 .story::backdrop {
   background: rgb(20 24 60 / 0.55);
 }
+/* Darker: the pictures are small print, and the page behind is busy. */
+.enlarged::backdrop {
+  background: rgb(14 17 42 / 0.86);
+}
 .story .pasted {
   scale: none;
 }
@@ -622,7 +626,7 @@ body:where(.dark, .dark *)::before {
     background-image: var(--wide-creases);
   }
 }
-html:has(.story[open]) {
+html:has(.story[open], .enlarged[open]) {
   overflow: hidden;
 }
 /* A scrap and its sheet are different shapes: both stretch to the one frame. */
@@ -640,7 +644,8 @@ html:has(.story[open]) {
     display: grid;
     visibility: visible;
   }
-  .story button {
+  .story button,
+  [data-tag="Enlarge"] > [aria-hidden] {
     display: none;
   }
 }

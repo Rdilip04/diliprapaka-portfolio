@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Enlarge } from "./enlarge";
 import { HomeStages } from "./home-stages";
 import { Phone } from "./phone";
 import { Sheet } from "./sheet";
@@ -76,7 +77,9 @@ export function NextStepStyle() {
       </Lead>
       <div className="mt-10 grid max-w-[62rem] gap-4 sm:grid-cols-[0.92fr_1fr] sm:gap-6 lg:mt-12">
         {GUIDE.map(({ src, alt, width, height, place }) => (
-          <Image key={src} src={src} alt={alt} width={width} height={height} sizes="(min-width: 640px) 31rem, 100vw" className={`hung h-full w-full object-cover ${place}`} />
+          <Enlarge key={src} src={src} alt={alt} width={width} height={height} className={`hung h-full w-full ${place}`}>
+            <Image src={src} alt={alt} width={width} height={height} sizes="(min-width: 640px) 31rem, 100vw" className="h-full w-full object-cover" />
+          </Enlarge>
         ))}
       </div>
     </section>

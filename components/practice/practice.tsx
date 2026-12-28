@@ -6,7 +6,7 @@ import { motion, useInView } from "motion/react";
 import { usePrefersReducedMotion } from "@/lib/use-media";
 import { STEPS } from "./steps";
 import { Story, type Step } from "./story";
-import { morph } from "./morph";
+import { holdScrollbar, morph } from "./morph";
 
 const [ASK, DRAW, BUILD, TEST] = STEPS;
 
@@ -52,9 +52,7 @@ export function Practice() {
     const story = stories.current.get(id);
     if (!story || story.open) return;
     opener.current = scrap;
-    // Hold the scrollbar's place while the page behind is locked, if it has one.
-    const page = document.documentElement;
-    page.style.scrollbarGutter = window.innerWidth > page.clientWidth ? "stable" : "";
+    holdScrollbar();
     morph(scrap, sheetOf(story), () => story.showModal(), still);
   };
   const close = (id: string) => () => {

@@ -2,7 +2,7 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 16/16 · Playwright 271/271 · production build green
+**Status:** `tsc` 0 · `eslint` 0 · vitest 16/16 · Playwright 281/281 · production build green
 **Last updated:** 2026-12-28 (the poster homepage, §0; the three case studies, §8, §8a and §8b)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
@@ -383,6 +383,7 @@ Rebuilt 2026-12-28 on the same wall as the homepage. Order: the result, the four
 - **Headings state the finding.** No section numbers, no small capital labels. A test pins the headings.
 - **`Sheet`** is the full-width poster (research, exercises, second test). Everything else is written straight on the wall with `Finding`, `Lead` and `Prose` (`words.tsx`). Reading text on the wall, not on more paper.
 - **`Compare`** is a real range input over the two home screens, so it drags, taps and takes arrow keys.
+- **`Enlarge`** (`enlarge.tsx`) opens a picture as large as the screen allows, on all three case studies. It uses the same grow animation as the homepage scraps (`morph.ts`). Wide pictures open wider than a phone and scroll sideways. Touch screens get a blue plus; a mouse gets the pointer tag. The large picture is only added on the first press, so nothing extra loads. Not on the before and after sliders, the two Cursor fixes or the Quietly clips.
 - **`CursorPoster`** is shared with the homepage, so the two cannot drift.
 - The light goes from midday to evening down the page (`data-hour`).
 - The homepage's `SusStrip` shows the scores here too.

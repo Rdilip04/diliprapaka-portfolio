@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Enlarge } from "./enlarge";
 import { Sheet } from "./sheet";
 import { Finding, Lead, Prose } from "./words";
 
@@ -42,11 +43,15 @@ export function CursorProblem() {
 
       <div className="mt-14 grid gap-x-16 gap-y-12 lg:mt-16 lg:grid-cols-2">
         <figure>
-          <Image src="/cursor/run-stack.webp" alt="My Cursor chat: it recommends Vite and React, then asks whether to go code-first, before building one screen" width={760} height={570} sizes="(min-width: 1024px) 45vw, 90vw" className="hung aspect-[12/5] w-full rounded-lg object-cover object-top" />
+          <Enlarge src="/cursor/run-stack.webp" alt="My Cursor chat: it recommends Vite and React, then asks whether to go code-first, before building one screen" width={760} height={570} corners="rounded-lg" className="hung w-full">
+            <Image src="/cursor/run-stack.webp" alt="My Cursor chat: it recommends Vite and React, then asks whether to go code-first, before building one screen" width={760} height={570} sizes="(min-width: 1024px) 45vw, 90vw" className="aspect-[12/5] w-full object-cover object-top" />
+          </Enlarge>
           <figcaption className={caption}>The desktop app asked which technology to use, then whether to go “code-first” or “comp-first”. I’d only asked for one screen.</figcaption>
         </figure>
         <figure>
-          <Image src="/cursor/before-pen.webp" alt="Cursor’s browser toolbar, with a small pen icon and no label" width={864} height={360} sizes="(min-width: 1024px) 45vw, 90vw" className="hung aspect-[12/5] w-full rounded-lg object-cover" />
+          <Enlarge src="/cursor/before-pen.webp" alt="Cursor’s browser toolbar, with a small pen icon and no label" width={864} height={360} corners="rounded-lg" className="hung w-full">
+            <Image src="/cursor/before-pen.webp" alt="Cursor’s browser toolbar, with a small pen icon and no label" width={864} height={360} sizes="(min-width: 1024px) 45vw, 90vw" className="aspect-[12/5] w-full object-cover" />
+          </Enlarge>
           <figcaption className={caption}>And this pen icon is Design Mode. Its name only shows when you hover over it. I found it by watching a tutorial.</figcaption>
         </figure>
       </div>

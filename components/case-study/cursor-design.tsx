@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Enlarge } from "./enlarge";
 import { Sheet } from "./sheet";
 import { Finding, Lead, Prose } from "./words";
 
@@ -75,7 +76,9 @@ export function CursorDesign() {
           <ol className="grid gap-x-[4cqw] gap-y-10 sm:grid-cols-2 sm:gap-y-[3.6cqw]">
             {STEPS.map(({ src, title, detail, alt }) => (
               <li key={src}>
-                <Image src={`/cursor/${src}.webp`} alt={alt} width={980} height={460} sizes="(min-width: 640px) 44vw, 84vw" className="aspect-[980/460] w-full rounded-lg object-cover shadow-[-0.8cqw_0.9cqw_0_#2521b0]" />
+                <Enlarge src={`/cursor/${src}.webp`} alt={alt} width={980} height={460} corners="rounded-lg" className="w-full shadow-[-0.8cqw_0.9cqw_0_#2521b0]">
+                  <Image src={`/cursor/${src}.webp`} alt={alt} width={980} height={460} sizes="(min-width: 640px) 44vw, 84vw" className="aspect-[980/460] w-full object-cover" />
+                </Enlarge>
                 <p className="mt-5 max-w-[26em] text-pretty text-lg leading-snug lg:mt-6 lg:text-xl lg:leading-snug"><b>{title}</b> {detail}</p>
               </li>
             ))}
