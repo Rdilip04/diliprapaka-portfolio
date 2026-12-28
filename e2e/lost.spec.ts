@@ -128,3 +128,32 @@ test.describe("A site that cannot start", () => {
     await reloaded;
   });
 });
+
+test.describe("Short addresses", () => {
+  for (const address of ["/cv", "/resume", "/CV", "/cv/"]) {
+    test(`${address} opens the CV`, async ({ request }) => {
+      const response = await request.get(address);
+      expect(response.url()).toMatch(/\/Dilip-Rapaka-CV\.pdf$/);
+      expect(response.headers()["content-type"]).toBe("application/pdf");
+    });
+  }
+
+  for (const section of ["work", "about", "contact"]) {
+    test(`/${section} lands on that part of the homepage`, async ({ page }) => {
+      await page.goto(`/${section}`);
+      await expect(page).toHaveURL(new RegExp(`/#${section}$`));
+      const top = () => page.locator(`#${section}`).evaluate((el) => {
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const { top } = el.getBoundingClientRect();
+        return atEnd && top > 0 && top < window.innerHeight / 2 ? 0 : Math.abs(Math.round(top));
+      });
+      await expect.poll(top).toBeLessThan(120);
+    });
+  }
+
+  test("leave the case studies where they are", async ({ request }) => {
+    for (const slug of ["nextstep", "cursor", "quietly"]) {
+      expect(new URL((await request.get(`/work/${slug}`)).url()).pathname).toBe(`/work/${slug}`);
+    }
+  });
+});
