@@ -582,8 +582,10 @@ test.describe("The pointer", () => {
   test("carries a tag that says what a click will do, and drops it when there is nothing to say", async ({ page }) => {
     await page.goto("/");
     const scrap = page.locator("#approach .scrap").first();
-    await scrap.scrollIntoViewIfNeeded();
-    await scrap.hover();
+    await scrap.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    // Not hover(): it can scroll the page itself, and the scrap then glides away from the pointer.
+    const { x, y, width, height } = (await scrap.boundingBox())!;
+    await page.mouse.move(x + width / 2, y + height / 2);
     await expect(tag(page)).toHaveText("Open");
     const near = async () => {
       const [on, words] = [(await scrap.boundingBox())!, (await tag(page).boundingBox())!];
@@ -774,6 +776,20 @@ test.describe("Sharing the link", () => {
       expect((await request.get(pathname)).headers()["content-type"]).toBe("image/jpeg");
     });
   }
+});
+
+test("tells search engines about every page, and only pages that open", async ({ page, request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toMatch(/^Allow: \/$/m);
+  expect(robots).not.toContain("Disallow");
+  const sitemap = robots.match(/^Sitemap: (https:\/\/\S+)$/m)![1];
+  const xml = await (await request.get(new URL(sitemap).pathname)).text();
+  const listed = [...xml.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, url]) => new URL(url));
+  expect(new Set(listed.map(({ origin }) => origin))).toEqual(new Set([new URL(sitemap).origin]));
+  for (const { pathname } of listed) expect((await request.get(pathname, { maxRedirects: 0 })).status(), pathname).toBe(200);
+  await page.goto("/");
+  const studies = await page.locator('a[href^="/work/"]').evaluateAll((links) => links.map((link) => new URL((link as HTMLAnchorElement).href).pathname));
+  expect(listed.map(({ pathname }) => pathname).sort()).toEqual(["/", ...new Set(studies)].sort());
 });
 
 test("buttons ease into the press instead of jumping", async ({ page }) => {

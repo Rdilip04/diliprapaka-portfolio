@@ -2,7 +2,7 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 16/16 · Playwright 269 tests (the pointer tag test can miss on a busy machine; 15/15 on its own) · production build green
+**Status:** `tsc` 0 · `eslint` 0 · vitest 16/16 · Playwright 270/270 · production build green
 **Last updated:** 2026-12-28 (the poster homepage, §0; the three case studies, §8, §8a and §8b)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.
@@ -326,6 +326,8 @@ Carries the **Toolkit** chips — now the only place on the site where the tools
 > **When something goes wrong (2026-12-28):** Three pages. `app/not-found.tsx` is a poster ripped off the wall (`components/lost/torn-off.tsx`; the torn masks are `public/wall/gone-*.webp`). `app/error.tsx` is a crumpled ball with Try again, for one page breaking. `app/global-error.tsx` is the last resort and brings its own styles; the site's CSS may still be loaded beside it, so its class names must stay unique (`.paper` hid it once). `e2e/break.ts` breaks the site on purpose, to test the last two.
 >
 > **Short addresses (2026-12-28):** `/cv` and `/resume` open the CV; `/work`, `/about` and `/contact` go to that part of the homepage. They are temporary redirects in `next.config.ts`, and the CV path comes from `lib/contact.ts`.
+>
+> **Search engines (2026-12-28):** `app/sitemap.ts` lists the homepage and every project in `lib/projects.ts`; `app/robots.ts` points to it. The site’s address lives in `lib/site.ts`.
 >
 > **Speed (2026-12-28):** The wall light and the paper balls are WebGL, each drawn in a worker (`wall.worker.ts`, `paper.worker.ts`). On the page itself, starting them froze it five times on the way down, for about a second in all. The wall also waits to be told its shaders are built (`KHR_parallel_shader_compile`): asking straight away held up the graphics card, and every page with it, for about 146 ms after the first paint. All three posters share one renderer. The pictures in `exposures.tsx` sit on their own layers, because each step of the wipe used to repaint the whole poster. Tried and dropped, as neither measured faster: painting posters invisibly in advance, and masking only the top of the plaster.
 

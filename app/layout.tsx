@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Martian_Mono } from "next/font/google";
 import localFont from "next/font/local";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sans = Instrument_Sans({
@@ -36,9 +37,6 @@ const poster = localFont({
 
 const DESCRIPTION =
   "A product designer based in the UK who turns hard problems into products people can actually use. Open to junior roles.";
-
-// Link previews need absolute URLs, so this has to be the real address of the site.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://diliprapaka-portfolio.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
