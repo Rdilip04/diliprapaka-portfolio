@@ -2,7 +2,7 @@
 
 Reference document for **Dilip Rapaka's UX / Product Designer portfolio**. Written to be handed to a new contributor (human or agent) as the single source of truth for what this site is, why it looks the way it does, and which decisions are settled.
 
-**Status:** `tsc` 0 · `eslint` 0 · vitest 16/16 · Playwright 281/281 · production build green
+**Status:** `tsc` 0 · `eslint` 0 · vitest 16/16 · Playwright 283/283 · production build green
 **Last updated:** 2026-12-28 (the poster homepage, §0; the three case studies, §8, §8a and §8b)
 
 > Seen once, 2026-10-24: `/work/nextstep · narrow · light` failed on the Nav's skip link and wordmark (1.18:1) during a full parallel run, then passed 12 times out of 12 on its own. It looks like the Nav's 300 ms colour transition still running when the probe reads it. NextStep loads none of Quietly's styles (checked). Worth a longer settle if it comes back.

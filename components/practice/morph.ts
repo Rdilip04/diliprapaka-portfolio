@@ -1,5 +1,13 @@
 const NAME = "scrap";
 let latest: ViewTransition | null = null;
+let named: HTMLElement | null = null;
+
+/** Only one element may hold the name at a time, or the browser drops the animation. */
+function giveName(el: HTMLElement | null) {
+  if (named) named.style.viewTransitionName = "";
+  if (el) el.style.viewTransitionName = NAME;
+  named = el;
+}
 
 /** Holds the scrollbar's place while the page behind a dialog is locked, if it has one. */
 export function holdScrollbar() {
@@ -10,18 +18,19 @@ export function holdScrollbar() {
 /** Grows one element into another while `change` swaps them, where the browser can. */
 export async function morph(from: HTMLElement, to: HTMLElement, change: () => void, still: boolean) {
   if (still || !document.startViewTransition) return change();
-  from.style.viewTransitionName = NAME;
+  giveName(from);
   const transition = document.startViewTransition(() => {
-    from.style.viewTransitionName = "";
     change();
-    to.style.viewTransitionName = NAME;
+    // A newer one may have started before this ran, and the name is then its own.
+    if (latest === transition) giveName(to);
   });
   latest = transition;
+  // Rejects when an animation is cut short, which is expected: the change still happens.
+  transition.ready.catch(() => {});
   // The page cannot be clicked while it animates, so an impatient press ends the animation.
   const hurry = () => transition.skipTransition();
   window.addEventListener("pointerdown", hurry);
   await transition.finished;
   window.removeEventListener("pointerdown", hurry);
-  // Closing a sheet that is still opening starts a new one, which needs the name.
-  if (latest === transition) to.style.viewTransitionName = "";
+  if (latest === transition) giveName(null);
 }

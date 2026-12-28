@@ -67,6 +67,42 @@ test.describe("Enlarging a picture in a case study", () => {
     await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
   });
 
+  for (const [path, things] of [["/", "#approach .scrap"], ["/work/nextstep", "[data-tag=Enlarge]"]] as const) {
+    test(`still grows each one on ${path} after you open the next before the last has shrunk back`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.addInitScript(() => {
+        const start = document.startViewTransition.bind(document);
+        document.startViewTransition = (change) => {
+          const transition = start(change);
+          document.documentElement.dataset.grew = "waiting";
+          transition.ready.then(
+            () => (document.documentElement.dataset.grew = "yes"),
+            () => (document.documentElement.dataset.grew = "no"),
+          );
+          return transition;
+        };
+      });
+      await page.goto(path);
+      const thing = page.locator(things);
+      const settle = () => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => (a.effect as KeyframeEffect).pseudoElement?.includes("view-transition")).map((a) => a.finished.catch(() => null))));
+      await thing.nth(0).press("Enter");
+      await expect(page.locator("dialog[open]")).toHaveCount(1);
+      await settle();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("dialog[open]")).toHaveCount(0);
+      await thing.nth(1).press("Enter");
+      await expect(page.locator("dialog[open]")).toHaveCount(1);
+      await settle();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("dialog[open]")).toHaveCount(0);
+      await settle();
+      await thing.nth(2).press("Enter");
+      await expect(page.locator("html")).toHaveAttribute("data-grew", "yes");
+      expect(errors).toEqual([]);
+    });
+  }
+
   test("shows a plus on touch screens, where nothing else says a picture opens", async ({ page, browser }) => {
     const plus = "[data-tag=Enlarge] > [aria-hidden]";
     await page.goto("/work/quietly");
